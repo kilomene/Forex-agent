@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# forex-daemons — idempotent supervisor for the four local daemons.
+# forex-daemons, idempotent supervisor for the four local daemons.
 #
 # Usage:
 #   forex-daemons start [daemon...]    start all (or named) daemons
@@ -27,13 +27,13 @@
 #
 # No duplicate daemons: a flock(2) lock serializes every mutating command
 # (start/stop/restart/prune/safety), and each daemon process re-checks
-# its PID file at startup (daemon.common.acquire_pidfile) — a second
+# its PID file at startup (daemon.common.acquire_pidfile), a second
 # launcher always loses and exits quietly.
 #
 # Daemon independence: daemons are launched detached via setsid+nohup in
 # their own session, so they survive the exit of whatever started them
 # (agent process, shell, installer). An agent restart is NOT a forex
-# restart — use `forex-daemons restart` (or the systemd units) to restart
+# restart, use `forex-daemons restart` (or the systemd units) to restart
 # the forex subsystem itself.
 #
 # Environment:

@@ -7,7 +7,7 @@ export function LockScreen({ onRetry }: { onRetry: () => void }) {
     <View style={styles.container}>
       <Text style={styles.icon}>🔒</Text>
       <Text style={styles.title}>Locked</Text>
-      <Text style={styles.message}>This app can approve real trades — unlock to continue.</Text>
+      <Text style={styles.message}>This app can approve real trades, unlock to continue.</Text>
       <View style={styles.button}>
         <Button label="Unlock" onPress={onRetry} variant="secondary" />
       </View>

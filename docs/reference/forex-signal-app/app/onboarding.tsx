@@ -39,13 +39,13 @@ export default function Onboarding() {
 
       await setApiConfig({ baseUrl: cleanUrl, apiKey: apiKey.trim() });
 
-      // Best-effort — push notifications aren't required to use the app,
+      // Best-effort, push notifications aren't required to use the app,
       // and this silently no-ops in Expo Go (see notifications/register.ts).
       registerForPushNotifications().catch(() => {});
 
       router.replace('/(tabs)/signals');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not reach that URL — check it\'s correct and reachable.');
+      setError(err instanceof Error ? err.message : 'Could not reach that URL, check it\'s correct and reachable.');
       setTesting(false);
     }
   };

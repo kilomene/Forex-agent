@@ -5,10 +5,10 @@ import type { OhlcCandle, Direction } from '@/api/types';
 
 /**
  * A minimal price-path sparkline from the real candles the bridge sent
- * with the signal (smc_analysis.py's source data) — not a placeholder
+ * with the signal (smc_analysis.py's source data), not a placeholder
  * chart. Deliberately simple (closes only, no OHLC wicks) since this is
  * a glance-level "which way has it been moving" indicator, not a full
- * charting surface — a real candlestick chart belongs in a future
+ * charting surface, a real candlestick chart belongs in a future
  * dedicated chart screen, not squeezed into a signal card.
  */
 export function PriceSparkline({

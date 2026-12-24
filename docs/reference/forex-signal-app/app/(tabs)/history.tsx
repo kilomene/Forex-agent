@@ -7,7 +7,7 @@ import { colors, spacing, typography } from '@/theme/tokens';
 
 export default function HistoryScreen() {
   const router = useRouter();
-  // No status filter — history shows everything that isn't still pending,
+  // No status filter, history shows everything that isn't still pending,
   // which is more useful than a single status since "history" should mean
   // "everything that's been decided," not just one lifecycle stage.
   const { signals, loading, refreshing, error, refresh } = useSignals();
@@ -24,7 +24,7 @@ export default function HistoryScreen() {
       ) : error ? (
         <ErrorState message={error} onRetry={refresh} />
       ) : decided.length === 0 ? (
-        <EmptyState icon="≡" title="No history yet" message="Decided signals — executed, closed, or skipped — will show up here." />
+        <EmptyState icon="≡" title="No history yet" message="Decided signals, executed, closed, or skipped, will show up here." />
       ) : (
         <FlatList
           data={decided}

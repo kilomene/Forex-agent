@@ -53,7 +53,7 @@ export default function SettingsScreen() {
     if (value) {
       Alert.alert(
         'Halt all new entries?',
-        'No new trade can open — manual approval will be rejected and autonomous mode will not auto-approve anything, until this is switched off again. Positions already open are NOT affected by this alone.',
+        'No new trade can open, manual approval will be rejected and autonomous mode will not auto-approve anything, until this is switched off again. Positions already open are NOT affected by this alone.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Halt entries', style: 'destructive', onPress: () => killSwitch.toggle(true) },
@@ -65,11 +65,11 @@ export default function SettingsScreen() {
   };
 
   const handleCloseAll = () => {
-    // The most destructive single action in the app — force-closes every
+    // The most destructive single action in the app, force-closes every
     // real open position, bypassing every normal exit rule, regardless of
     // profit or loss. Two-step confirmation, and the second step requires
     // reading a distinct, specific warning rather than just tapping the
-    // same dialog twice — a double-tap on one dialog isn't real friction.
+    // same dialog twice, a double-tap on one dialog isn't real friction.
     Alert.alert(
       'Close ALL open positions?',
       'Every position this bot manages will be force-closed immediately at current market price, regardless of profit or loss. This bypasses trailing stops, take-profit, and every other exit rule.',
@@ -146,12 +146,12 @@ export default function SettingsScreen() {
 
   const handleToggleAutonomous = (value: boolean) => {
     if (value) {
-      // This is the single most consequential toggle in the app — real
+      // This is the single most consequential toggle in the app, real
       // money can move without a human tap after this. A native switch
       // flick is too easy to hit by accident; force an explicit confirm.
       Alert.alert(
         'Enable autonomous trading?',
-        'Zenas will decide entries on its own — its "enter" verdict will be auto-approved without you tapping anything. The risk engine still enforces hard limits, but no human reviews each trade beforehand.',
+        'Zenas will decide entries on its own, its "enter" verdict will be auto-approved without you tapping anything. The risk engine still enforces hard limits, but no human reviews each trade beforehand.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Enable', style: 'destructive', onPress: () => updateMode('autonomous') },
@@ -171,7 +171,7 @@ export default function SettingsScreen() {
     } else if (!result.ok && result.reason === 'registration-failed') {
       Alert.alert(
         'Registration failed',
-        'This usually means the app was opened in Expo Go rather than a native build — raw FCM tokens require an EAS build with google-services.json configured.'
+        'This usually means the app was opened in Expo Go rather than a native build, raw FCM tokens require an EAS build with google-services.json configured.'
       );
     }
   };
@@ -185,7 +185,7 @@ export default function SettingsScreen() {
         Alert.alert('Sent', `Test push sent to ${result.sent}/${result.total} device(s). It should arrive shortly.`);
       } else {
         setTestPushStatus('idle');
-        Alert.alert('Could not send', result.error ?? 'Unknown error — check the Worker logs.');
+        Alert.alert('Could not send', result.error ?? 'Unknown error, check the Worker logs.');
       }
     } catch (err) {
       setTestPushStatus('idle');
@@ -219,8 +219,8 @@ export default function SettingsScreen() {
             <Text style={styles.rowLabel}>Halt all new entries</Text>
             <Text style={styles.rowDescription}>
               {killSwitch.engaged
-                ? 'Active — no new trade can open until this is switched off.'
-                : 'Off — trading proceeds normally.'}
+                ? 'Active, no new trade can open until this is switched off.'
+                : 'Off, trading proceeds normally.'}
             </Text>
           </View>
           <Switch
@@ -234,7 +234,7 @@ export default function SettingsScreen() {
 
         {killSwitch.closeAllRequestedAt && (
           <Text style={styles.closeAllPending}>
-            Close-all requested at {new Date(killSwitch.closeAllRequestedAt).toLocaleTimeString()} — waiting for the bridge to pick it up.
+            Close-all requested at {new Date(killSwitch.closeAllRequestedAt).toLocaleTimeString()}, waiting for the bridge to pick it up.
           </Text>
         )}
 
@@ -248,7 +248,7 @@ export default function SettingsScreen() {
         />
 
         <Text style={styles.footnote}>
-          This toggle only stops NEW trades — it does not touch positions
+          This toggle only stops NEW trades, it does not touch positions
           already open. Use "Close all positions now" to force-close
           everything immediately, bypassing every normal exit rule.
         </Text>
@@ -260,7 +260,7 @@ export default function SettingsScreen() {
             <Text style={styles.rowLabel}>Autonomous entry</Text>
             <Text style={styles.rowDescription}>
               {mode === 'autonomous'
-                ? "Zenas's own decision gates entry — no manual approval needed."
+                ? "Zenas's own decision gates entry, no manual approval needed."
                 : 'Every signal waits for your approval before it can execute.'}
             </Text>
           </View>
@@ -275,7 +275,7 @@ export default function SettingsScreen() {
         {error && <Text style={styles.error}>{error}</Text>}
         <Text style={styles.footnote}>
           Exit management (trailing stops, breakeven, time exits) always runs regardless of this
-          setting — it can only reduce risk on open positions, never open new ones.
+          setting, it can only reduce risk on open positions, never open new ones.
         </Text>
       </Section>
 
@@ -285,7 +285,7 @@ export default function SettingsScreen() {
             <Text style={styles.rowLabel}>Push notifications</Text>
             <Text style={styles.rowDescription}>
               {notifStatus === 'granted'
-                ? 'Enabled — you\'ll be notified of new signals and outcomes.'
+                ? 'Enabled, you\'ll be notified of new signals and outcomes.'
                 : 'Get notified the moment a new signal is detected.'}
             </Text>
           </View>
@@ -322,8 +322,8 @@ export default function SettingsScreen() {
                 </Text>
                 <Text style={aiProviderInfo.usesToolCalling ? styles.testSuccess : styles.rowDescription}>
                   {aiProviderInfo.usesToolCalling
-                    ? '✓ Zenas is using the real multi-turn agent loop — it decides which tools to call.'
-                    : 'Using the pre-fetched-context path — evidence is gathered upfront in one prompt, not via live tool decisions. This is expected for self-hosted models, which mostly can\'t do reliable multi-turn tool use.'}
+                    ? '✓ Zenas is using the real multi-turn agent loop, it decides which tools to call.'
+                    : 'Using the pre-fetched-context path, evidence is gathered upfront in one prompt, not via live tool decisions. This is expected for self-hosted models, which mostly can\'t do reliable multi-turn tool use.'}
                 </Text>
               </View>
             </View>
@@ -340,7 +340,7 @@ export default function SettingsScreen() {
         <View style={styles.rowText}>
           <Text style={styles.rowLabel}>VM address</Text>
           <Text style={styles.rowDescription}>
-            {customAi.url ? `Connected: ${customAi.url}` : 'Not connected — Zenas uses the Worker\'s default provider.'}
+            {customAi.url ? `Connected: ${customAi.url}` : 'Not connected, Zenas uses the Worker\'s default provider.'}
           </Text>
         </View>
         <TextInput
@@ -400,8 +400,7 @@ export default function SettingsScreen() {
         )}
 
         <Text style={styles.footnote}>
-          Configuring this here overrides the Worker's default AI provider —
-          Zenas will reason using this model instead, until you disconnect.
+          Configuring this here overrides the Worker's default AI provider, Zenas will reason using this model instead, until you disconnect.
           Testing always happens before saving, so a wrong address or key
           never gets silently persisted.
         </Text>
@@ -413,7 +412,7 @@ export default function SettingsScreen() {
             <Text style={styles.rowLabel}>Require Face ID / fingerprint</Text>
             <Text style={styles.rowDescription}>
               {biometricAvailable
-                ? 'Lock the app behind biometrics — it can approve real trades.'
+                ? 'Lock the app behind biometrics, it can approve real trades.'
                 : 'No Face ID/fingerprint is enrolled on this device.'}
             </Text>
           </View>

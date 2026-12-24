@@ -4,8 +4,7 @@ import { colors, typography } from '@/theme/tokens';
 
 /**
  * A circular progress ring for the agent's confidence score. Chosen over
- * a plain progress bar because confidence isn't really "how far along" —
- * it's "how much of the full circle of possible certainty this occupies,"
+ * a plain progress bar because confidence isn't really "how far along", * it's "how much of the full circle of possible certainty this occupies,"
  * and a ring communicates that framing better than a linear bar borrowed
  * from download-progress UI.
  */
@@ -46,7 +45,7 @@ export function ConfidenceRing({ confidence, size = 64 }: { confidence: number |
       </Svg>
       <View style={[StyleSheet.absoluteFill, styles.centerContent]}>
         <Text style={[typography.title, { color: confidence != null ? colors.textPrimary : colors.textTertiary }]}>
-          {confidence != null ? `${confidence}` : '—'}
+          {confidence != null ? `${confidence}` : "n/a"}
         </Text>
       </View>
     </View>

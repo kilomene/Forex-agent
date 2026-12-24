@@ -4,13 +4,13 @@ import { colors, spacing, typography } from '@/theme/tokens';
 import type { OhlcCandle, SmcSummary } from '@/api/types';
 
 /**
- * A real candlestick chart — actual OHLC wicks and bodies, not just a
+ * A real candlestick chart, actual OHLC wicks and bodies, not just a
  * closes-only line like the sparkline used in list views. Optionally
  * overlays SMC zones (support/resistance, order blocks) as shaded
  * rectangles, since the whole point of building smc_analysis.py was to
  * eventually let you SEE the structure it found, not just read it as text.
  *
- * Kept as its own component rather than replacing PriceSparkline — the
+ * Kept as its own component rather than replacing PriceSparkline, the
  * sparkline's job is a glance-level list-item indicator, this one is a
  * deliberate "let me actually look at this" surface, and cramming full
  * candle geometry into every list card would be visual noise.
@@ -31,7 +31,7 @@ export function CandlestickChart({
   entryPrice?: number;
   stopLoss?: number;
   takeProfit?: number;
-  /** Same length as candles, null-padded before the EMA warms up — from chart_data.py/build_chart_payload, not computed client-side. */
+  /** Same length as candles, null-padded before the EMA warms up, from chart_data.py/build_chart_payload, not computed client-side. */
   emaFast?: (number | null)[] | null;
   emaSlow?: (number | null)[] | null;
   width?: number;
@@ -110,7 +110,7 @@ export function CandlestickChart({
           );
         })}
 
-        {/* EMA overlays — real values from chart_data.py, drawn on top of the candles so they're actually visible */}
+        {/* EMA overlays, real values from chart_data.py, drawn on top of the candles so they're actually visible */}
         {emaFast && (
           <Polyline
             points={buildEmaPoints(emaFast, priceToY, candleSlotWidth, padding.left)}
@@ -143,8 +143,7 @@ function buildEmaPoints(
   candleSlotWidth: number,
   paddingLeft: number
 ): string {
-  // EMA is null-padded only as a contiguous prefix before it warms up —
-  // never null again afterward — so skipping nulls just means starting
+  // EMA is null-padded only as a contiguous prefix before it warms up, // never null again afterward, so skipping nulls just means starting
   // the line partway through, not leaving gaps in the middle of it.
   return series
     .map((value, i) => {

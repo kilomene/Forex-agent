@@ -12,7 +12,7 @@
     </marker>
   </defs>
 
-  <text x="450" y="24" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a">Signal lifecycle — detection to journal</text>
+  <text x="450" y="24" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a">Signal lifecycle, detection to journal</text>
 
   <!-- main pipeline -->
   <rect class="node" x="10" y="70" width="130" height="70" rx="10"/>

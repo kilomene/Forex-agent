@@ -14,8 +14,7 @@ export default function RootLayout() {
   const { locked, checking, retry } = useBiometricLock();
 
   useEffect(() => {
-    // Tapping a push notification navigates straight to what it's about —
-    // a signal push goes to that signal, a kill-switch push goes to
+    // Tapping a push notification navigates straight to what it's about, // a signal push goes to that signal, a kill-switch push goes to
     // Settings where the kill switch lives, since there's no single
     // signal it's "about."
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {

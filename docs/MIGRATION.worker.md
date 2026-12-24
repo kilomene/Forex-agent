@@ -1,4 +1,4 @@
-# MIGRATION.worker.md — what changed in the Worker
+# MIGRATION.worker.md, what changed in the Worker
 
 **Date:** 2026-09-21 · Old → new: `forex-signal-worker` → `forex-agent/worker/`
 (cloud/sync layer). Companion: [CONTRACT.md](../worker/CONTRACT.md).
@@ -40,7 +40,7 @@
 | `POST /signals/:id/reject` | KEPT | unchanged |
 | `POST /signals/:id/closed` | CHANGED | keeps outcome math + reflection *record*; LLM reflection generation removed; accepts optional `reflection_text` from the agent; 409 on double-close |
 | `POST /devices/register`, `POST /devices/test-push` | KEPT | unchanged |
-| `GET/POST /settings/trading-mode` | CHANGED | kept for the app toggle; `autonomous` now only signals the *subsystem* it may self-approve — the Worker never approves either way |
+| `GET/POST /settings/trading-mode` | CHANGED | kept for the app toggle; `autonomous` now only signals the *subsystem* it may self-approve, the Worker never approves either way |
 | `GET /kill-switch`, `POST /kill-switch`, `POST /kill-switch/close-all`, `POST /kill-switch/close-all/complete` | KEPT | unchanged semantics |
 | `POST /performance/snapshot`, `GET /performance/latest` | KEPT | unchanged |
 | `GET /reflections` | KEPT | unchanged (records only; text comes from the agent) |
@@ -53,7 +53,7 @@
 Per AUDIT §2.4, the entire AI surface had exactly **two** call sites
 (`reasoning.js`, `reflect.js` → `ai/index.js`), and deleting all of
 `src/ai/` kills only: reasoning text, enter/skip gating, reflection text.
-Signal lifecycle, D1, kill switch, FCM all survive — verified by the
+Signal lifecycle, D1, kill switch, FCM all survive, verified by the
 contract test suite (`worker/tests/contract.test.mjs`, 20 tests green).
 
 - REMOVED: `src/ai/*` (7 files: index, prompt, anthropic,
@@ -62,7 +62,7 @@ contract test suite (`worker/tests/contract.test.mjs`, 20 tests green).
   (multi-turn tool-calling harnesses), `agentPrompt.js`, `parse.js`
   (model-output handling), `reflectPrompt.js` (LLM reflection prompt),
   `dynamicSettings.js` (app-configured provider override)
-- REHOMED (out of the Worker, into the subsystem — not deleted from the
+- REHOMED (out of the Worker, into the subsystem, not deleted from the
   project): `src/agent/tools.js` → agent capabilities;
   `src/agent/knowledge.js` → `intelligence/correlation/` (static tables +
   the correlation rule, see CORRELATION_RULE_NOTE.md);
@@ -74,8 +74,7 @@ contract test suite (`worker/tests/contract.test.mjs`, 20 tests green).
 
 - **FCM** (`src/fcm.js`): OAuth token cached until near-expiry (was
   re-minted per device per push).
-- **Rate limiting** (`src/ratelimit.js`, new): per-client buckets —
-  30/min ingest, 120/min general, 20/min auth-failures per IP;
+- **Rate limiting** (`src/ratelimit.js`, new): per-client buckets, 30/min ingest, 120/min general, 20/min auth-failures per IP;
   env-overridable; 429 with `RATE_LIMITED` code.
 - **Structured errors**: every error now carries a machine `code`
   (`AUTH_REQUIRED`, `VALIDATION_ERROR`, `NOT_FOUND`, `CONFLICT`,
@@ -90,7 +89,7 @@ contract test suite (`worker/tests/contract.test.mjs`, 20 tests green).
 ## 5. For the app (legacy mobile client)
 
 The app's AI-provider settings screens (`/settings/ai-provider`,
-`/settings/custom-ai*`) will 404 — those screens should be removed or
+`/settings/custom-ai*`) will 404, those screens should be removed or
 hidden in any future dashboard. Everything else the app used (signals,
 approve/reject, kill switch, trading mode, devices, performance,
 reflections, chart data) is unchanged.

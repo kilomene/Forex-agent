@@ -1,29 +1,29 @@
-# MIGRATION notes — core, broker, config
+# MIGRATION notes, core, broker, config
 
 Where each original bridge module went, what was kept, what was fixed,
 and what was deliberately not ported. Originals live read-only in
 `~/workspace/forex-migration/original/forex-bot-bridge/`.
 
-## config.py → config/ — REFACTORED (surface kept, secrets hardened)
+## config.py → config/, REFACTORED (surface kept, secrets hardened)
 
 `config/defaults.yaml` + `config/config.py`. Every original key kept
 (strategy, risk, exits, worker, notifications, charts); new keys:
-`mode: dry_run` (default — the original had no dry-run concept),
+`mode: dry_run` (default, the original had no dry-run concept),
 `kill_switch.*`, `events.*`, `performance.*`. Secrets (MT5 creds, worker
 URL/token) moved out of the yaml into environment variables or a
 `0600` secrets file; `AppConfig.redacted()` for logging. Live MT5 mode
 fails fast without credentials (`CREDENTIALS_INVALID`).
 
-## indicators.py → core/indicators/ — KEPT (verbatim)
+## indicators.py → core/indicators/, KEPT (verbatim)
 
 EMA/RSI/ATR ported verbatim, pure functions, tested against the
 original's expectations.
 
-## smc_analysis.py → core/smc/ — KEPT (verbatim)
+## smc_analysis.py → core/smc/, KEPT (verbatim)
 
 Deterministic SMC ported verbatim.
 
-## signal_engine.py → core/strategies/ + core/signals/ — REFACTORED (repaint fixed)
+## signal_engine.py → core/strategies/ + core/signals/, REFACTORED (repaint fixed)
 
 Strategy logic ported; **the repaint bug is fixed**: `evaluate()`
 excludes the final (forming) candle, so a violent intra-candle spike
@@ -32,12 +32,12 @@ regression test proves the old behavior would have fired and the new
 one doesn't. Signal lifecycle + dedup-by-`(symbol, candle_time)` from
 `main.py` lives in `core/signals/`.
 
-## chart_data.py → core/market/ — REFACTORED (closed-candle contract)
+## chart_data.py → core/market/, REFACTORED (closed-candle contract)
 
 `Candle` dataclass + chart payload packaging; only closed candles feed
 the strategy.
 
-## mt5_client.py + scattered direct MT5 calls → broker/mt5/adapter.py — REFACTORED (quarantined)
+## mt5_client.py + scattered direct MT5 calls → broker/mt5/adapter.py, REFACTORED (quarantined)
 
 The `MT5Client` class AND the direct `mt5.*` calls that used to live in
 `exit_manager.py`, `reconciliation.py`, `performance_review.py`, and
@@ -46,14 +46,14 @@ The `MT5Client` class AND the direct `mt5.*` calls that used to live in
 the new tree (`broker/mt5/adapter.py`, optional/degraded). Nothing else
 in core may touch MT5.
 
-## mt5_shared.py → broker/__init__.py + broker/mt5/shared.py — KEPT (split)
+## mt5_shared.py → broker/__init__.py + broker/mt5/shared.py, KEPT (split)
 
 `MAGIC_NUMBER = 20260817`, the `approved:<signal_id>` comment
 convention, and `extract_signal_id_from_comment` / `is_own_position`
 are now first-class in the `broker` package so every consumer (risk,
 positions, performance, reconciliation) filters identically.
 
-## risk.py → core/risk/engine.py — REFACTORED (three holes fixed)
+## risk.py → core/risk/engine.py, REFACTORED (three holes fixed)
 
 1. Daily loss is computed on **equity** (including floating), not balance.
 2. Volume is floored/clamped to the broker's `volume_min/max/step` grid.
@@ -63,14 +63,14 @@ contract (consecutive-loss breaker survives restarts), deterministic
 correlation limits via `intelligence.correlation` (canonical port,
 owned by the intelligence-builder).
 
-## kill_switch.py → core/execution/kill_switch.py — REFACTORED (fail-closed latch)
+## kill_switch.py → core/execution/kill_switch.py, REFACTORED (fail-closed latch)
 
 Persistent idempotent latch (original ts/source kept on re-engage),
 fail-closed reads, bot-magic-filtered `close_all()` with per-ticket
 results, `kill_switch.activated` event. Now sits **below** the execution
 gateway so no agent path can bypass it.
 
-## (new) core/execution/gateway.py — NEW (the choke point)
+## (new) core/execution/gateway.py, NEW (the choke point)
 
 Did not exist as a unit in the original: order placement was inline in
 `main.py`. Now every trade flows agent → `TradeRequest` → gateway →
@@ -78,7 +78,7 @@ risk/safety → broker, with idempotency keys, duplicate-signal
 prevention, dry-run blocking, and a full audit trail. There is no other
 path to `submit_order()`.
 
-## exit_manager.py → core/positions/ — REFACTORED (adapter-driven)
+## exit_manager.py → core/positions/, REFACTORED (adapter-driven)
 
 Time exit → trailing → breakeven precedence kept verbatim in behavior;
 the "SL only tightens, never loosens" rule is now enforced in one
@@ -88,14 +88,14 @@ All MT5 calls go through `BrokerAdapter` (`positions`,
 goes to an `on_close(signal_id, reason, price, costs)` callback +
 `position.closed` event instead of the Worker client directly.
 
-## performance_review.py + cost_tracking.py → core/performance/ — REFACTORED (adapter-driven)
+## performance_review.py + cost_tracking.py → core/performance/, REFACTORED (adapter-driven)
 
 `PerformanceSnapshot` fields unchanged; stats still come from real deal
 history filtered by magic number; commission still summed over entry
 AND exit deals. Now via `adapter.deal_history()`; `get_position_costs`
 takes the adapter instead of calling MT5 directly.
 
-## reconciliation.py → core/reconciliation/ — REFACTORED (adapter-driven)
+## reconciliation.py → core/reconciliation/, REFACTORED (adapter-driven)
 
 Same gap closed (externally-closed positions reported via the closing
 deal matched on `approved:<signal_id>`); now via `adapter.positions()`
@@ -106,8 +106,7 @@ argument (the daemon reads it from the store journal) and reports via
 ## worker_client.py → NOT ported (superseded)
 
 The Worker is the cloud/sync layer, owned by the worker-builder. Its
-two uses from core code — `report_closed` and `get_executed_signals` —
-are replaced by the `on_close` callback + event emission (positions,
+two uses from core code, `report_closed` and `get_executed_signals`, are replaced by the `on_close` callback + event emission (positions,
 reconciliation) and the store journal. No core module imports anything
 worker-related.
 

@@ -3,7 +3,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .pytest_cache/
-# Runtime data (created by installer/daemons — never commit)
+# Runtime data (created by installer/daemons, never commit)
 *.db
 *.db-journal
 install-state.json

@@ -12,7 +12,7 @@
     </marker>
   </defs>
 
-  <text x="450" y="24" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a">Install flow — what your agent runs</text>
+  <text x="450" y="24" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f172a">Install flow, what your agent runs</text>
 
   <!-- Step 1 -->
   <rect class="step" x="20" y="60" width="190" height="150" rx="10"/>
@@ -52,6 +52,6 @@
   <line class="arrow" x1="435" y1="135" x2="467" y2="135"/>
   <line class="arrow" x1="660" y1="135" x2="692" y2="135"/>
 
-  <text x="450" y="250" text-anchor="middle" font-size="12" fill="#475569">Idempotent — safe to re-run; repairs instead of duplicating, never overwrites secrets</text>
+  <text x="450" y="250" text-anchor="middle" font-size="12" fill="#475569">Idempotent, safe to re-run; repairs instead of duplicating, never overwrites secrets</text>
   <text x="450" y="272" text-anchor="middle" font-size="12" fill="#475569">Defaults to <tspan font-weight="bold">dry-run mode</tspan>: nothing trades live until you explicitly enable it</text>
 </svg>

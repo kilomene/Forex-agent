@@ -140,7 +140,7 @@ export default function SignalDetailScreen() {
             )}
           </View>
           <Text style={styles.caption}>
-            Real values from MT5 — spread from the actual order execution, commission/swap from MT5's deal history.
+            Real values from MT5, spread from the actual order execution, commission/swap from MT5's deal history.
           </Text>
         </Section>
       )}

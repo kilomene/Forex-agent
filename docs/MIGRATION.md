@@ -1,4 +1,4 @@
-# MIGRATION — three projects → one forex-agent subsystem
+# MIGRATION, three projects → one forex-agent subsystem
 
 How the three original projects became `forex-agent`, what was kept,
 what was fixed, what was parked, and what was deliberately removed.
@@ -8,12 +8,12 @@ the mobile app also lives as legacy reference in
 
 Per-area detail:
 
-- `docs/MIGRATION.core.md` — bridge: config, indicators, SMC, strategies,
+- `docs/MIGRATION.core.md`, bridge: config, indicators, SMC, strategies,
   market, broker/MT5 quarantine, risk fixes, kill switch, gateway (new),
   exits, performance, reconciliation
-- `docs/MIGRATION.intel.md` — bridge + worker knowledge/reflect/memory/ML:
+- `docs/MIGRATION.intel.md`, bridge + worker knowledge/reflect/memory/ML:
   correlation, calendar, experience, reflections, ML, backtesting
-- `docs/MIGRATION.worker.md` — Cloudflare Worker: AI removal, route
+- `docs/MIGRATION.worker.md`, Cloudflare Worker: AI removal, route
   changes, auth, rate limiting, migrations
 
 ## 1. Source map
@@ -22,7 +22,7 @@ Per-area detail:
 |---|---|---|
 | `forex-bot-bridge` (Python) | `core/`, `broker/`, `config/`, `backtesting/`, `intelligence/` parts | local capability: strategy, safety, execution, data |
 | `forex-signal-worker` (JS) | `worker/` + `intelligence/correlation/`, `intelligence/reflections/` | cloud API/sync/persistence only; knowledge ported to Python |
-| `forex-signal-app` (Expo) | `docs/reference/forex-signal-app/` | legacy reference only — NOT required, NOT depended on |
+| `forex-signal-app` (Expo) | `docs/reference/forex-signal-app/` | legacy reference only, NOT required, NOT depended on |
 
 ## 2. What changed structurally
 
@@ -33,14 +33,13 @@ Per-area detail:
 - **A choke point was created.** Order placement used to be inline in
   `main.py`; now `core/execution/gateway.py` is the only path to
   `submit_order()`, with idempotency, kill-switch, whitelist, risk,
-  spread/account checks, dry-run block, and broker-confirmed fills —
-  plus broker-confirmed `close_position` / `modify_position`.
+  spread/account checks, dry-run block, and broker-confirmed fills, plus broker-confirmed `close_position` / `modify_position`.
 - **MT5 was quarantined.** Direct `mt5.*` calls scattered across
   exit/reconciliation/performance/cost modules now live behind
   `BrokerAdapter`; `import MetaTrader5` occurs exactly once
   (`broker/mt5/adapter.py`, optional/degraded).
 - **Safety went local and persistent.** Kill-switch latch and risk
-  state live in local SQLite — they survive Worker/network outages.
+  state live in local SQLite, they survive Worker/network outages.
 - **Signals got an honest lifecycle.** `signal` (candidate) →
   `trade request` → `approved trade` → `broker-confirmed execution`
   are distinct states; the Worker never auto-approves; a new
@@ -85,7 +84,7 @@ canonical copy; Worker routes kept except the AI settings screens.
 ## 6. Verification after migration
 
 - Python: 245/245 pytest green (core, intelligence, interfaces,
-  integration) — no MetaTrader5, no mobile app, no network, no LLM.
+  integration), no MetaTrader5, no mobile app, no network, no LLM.
 - Worker: 20/20 fake-D1 contract tests green.
 - Installer: idempotency test green (11/11); `needs_credentials` /
   `ready` states verified.

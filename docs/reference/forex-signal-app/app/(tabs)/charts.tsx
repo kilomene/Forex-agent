@@ -37,7 +37,7 @@ export default function ChartsScreen() {
       <EmptyState
         icon="📊"
         title="No chart data yet"
-        message="This fills in once the bridge's chart_data_loop reports its first update — usually within a couple of minutes of starting the bridge."
+        message="This fills in once the bridge's chart_data_loop reports its first update, usually within a couple of minutes of starting the bridge."
       />
     );
   }
@@ -104,11 +104,11 @@ export default function ChartsScreen() {
               <Stat label="Candles shown" value={String(data.candles.length)} />
             </View>
 
-            {/* Honest about staleness — this is refreshed on a schedule by
+            {/* Honest about staleness, this is refreshed on a schedule by
                 the bridge, not a live stream, and saying so plainly here
                 matters more than looking like a real-time terminal. */}
             <Text style={styles.staleness}>
-              Updated {data.updated_at ? formatRelativeTime(data.updated_at) : 'unknown'} — refreshes automatically,
+              Updated {data.updated_at ? formatRelativeTime(data.updated_at) : 'unknown'}, refreshes automatically,
               not a live feed.
             </Text>
           </>

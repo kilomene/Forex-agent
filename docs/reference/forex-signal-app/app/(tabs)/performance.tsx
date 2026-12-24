@@ -51,17 +51,17 @@ export default function PerformanceScreen() {
               </Text>
             )}
             <Text style={styles.heroSubtext}>
-              {snapshot.period_start.slice(0, 10)} — {snapshot.period_end.slice(0, 10)}
+              {snapshot.period_start.slice(0, 10)}, {snapshot.period_end.slice(0, 10)}
             </Text>
           </View>
 
           <View style={styles.statGrid}>
-            <StatCard label="Win rate" value={snapshot.win_rate_pct != null ? `${snapshot.win_rate_pct}%` : '—'} />
-            <StatCard label="Profit factor" value={snapshot.profit_factor != null ? snapshot.profit_factor.toFixed(2) : '—'} />
+            <StatCard label="Win rate" value={snapshot.win_rate_pct != null ? `${snapshot.win_rate_pct}%` : "n/a"} />
+            <StatCard label="Profit factor" value={snapshot.profit_factor != null ? snapshot.profit_factor.toFixed(2) : "n/a"} />
             <StatCard label="Wins" value={String(snapshot.wins)} accent={colors.buy} />
             <StatCard label="Losses" value={String(snapshot.losses)} accent={colors.sell} />
-            <StatCard label="Avg win" value={snapshot.average_win != null ? formatCurrency(snapshot.average_win) : '—'} accent={colors.buy} />
-            <StatCard label="Avg loss" value={snapshot.average_loss != null ? formatCurrency(snapshot.average_loss) : '—'} accent={colors.sell} />
+            <StatCard label="Avg win" value={snapshot.average_win != null ? formatCurrency(snapshot.average_win) : "n/a"} accent={colors.buy} />
+            <StatCard label="Avg loss" value={snapshot.average_loss != null ? formatCurrency(snapshot.average_loss) : "n/a"} accent={colors.sell} />
             {snapshot.total_commission != null && (
               <StatCard label="Commission paid" value={formatCurrency(snapshot.total_commission)} accent={colors.sell} />
             )}
