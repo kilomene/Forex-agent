@@ -55,7 +55,7 @@ int LoadSymbolList(string &out[])
    // Both EAs' OnInit can run within milliseconds of each other after a
    // terminal restart; under Wine those near-simultaneous FileOpen() calls
    // race and one of them intermittently returns INVALID_HANDLE. Retry
-   // briefly instead of falling back to InSymbols — the chart profile
+   // briefly instead of falling back to InSymbols, the chart profile
    // truncates long string inputs at 255 chars, so the fallback silently
    // shrinks the watchlist (35 symbols) with no recovery path.
    int h = INVALID_HANDLE;

@@ -1,4 +1,4 @@
--- 0001_api_clients.sql — per-client API credentials (replaces the old
+-- 0001_api_clients.sql, per-client API credentials (replaces the old
 -- single shared WORKER_API_KEY secret).
 --
 -- Apply with: wrangler d1 execute forex-signals-db --file=./migrations/0001_api_clients.sql

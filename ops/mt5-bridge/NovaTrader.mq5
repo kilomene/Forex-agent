@@ -170,7 +170,7 @@ int LoadSymbolList(string &out[])
    // Both EAs' OnInit can run within milliseconds of each other after a
    // terminal restart; under Wine those near-simultaneous FileOpen() calls
    // race and one of them intermittently returns INVALID_HANDLE. Retry
-   // briefly instead of falling back to InSymbols — the chart profile
+   // briefly instead of falling back to InSymbols, the chart profile
    // truncates long string inputs at 255 chars, so the fallback silently
    // shrinks the watchlist (35 symbols) with no recovery path.
    // (Ported from NovaSignals v1.02, engagement #3.)
@@ -1006,7 +1006,7 @@ void WriteSpecs()
       {
          tv_invalid++;
          Print("NovaTrader: TICK_VALUE INVALID for ", s, " (", tv_note,
-               ") — executor must not size on reported tick_value");
+               "), executor must not size on reported tick_value");
       }
       if(i > 0) syms += ",";
       syms += StringFormat(
@@ -1032,7 +1032,7 @@ void WriteSpecs()
    }
    if(tv_invalid > 0)
       Print("NovaTrader: specs published with ", tv_invalid,
-            " INVALID tick_value(s) — see TICK_VALUE INVALID lines above");
+            " INVALID tick_value(s), see TICK_VALUE INVALID lines above");
 
    string serverName = AccountInfoString(ACCOUNT_SERVER);
    // Account identity for the executor's identity lock (§7): the login is
