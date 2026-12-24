@@ -21,7 +21,7 @@ subsystems (daemons, gateway, risk, broker, ...)
 │  severity → channel │  cursor persisted in $FOREX_AGENT_HOME/run/notify.cursor
 │  failure isolation  │  bounded retries (notification delivery ONLY)
 └─────────┬───────────┘
-          │  send(event) — one channel failing never blocks the others
+          │  send(event), one channel failing never blocks the others
           ▼
  ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐  ┌──────────┐
  │ agent  │  │ worker │  │  fcm   │  │webhook │  │ telegram │
@@ -33,7 +33,7 @@ subsystems (daemons, gateway, risk, broker, ...)
 
 The dispatcher **only reads** the journal and **only writes** to
 notification sinks. It never touches the execution gateway, the broker
-adapter, or risk state — so its retries can never re-fire a financial
+adapter, or risk state, so its retries can never re-fire a financial
 action. (Retries: `max_attempts`, default 2 = one retry, small backoff.)
 
 ## Channels
@@ -41,10 +41,10 @@ action. (Retries: `max_attempts`, default 2 = one retry, small backoff.)
 | Channel | Name | When it sends | Notes |
 |---|---|---|---|
 | Agent | `agent` | always | **Primary.** Delivery = presence in the delivery journal; the SSE stream carries it to the agent. `send()` verifies the event is journaled and re-journals it if missing (idempotent: `INSERT OR IGNORE` on `event_id`). |
-| Worker | `worker` | `worker.enabled` + base URL | Forwards events to the Cloudflare Worker cloud/sync layer (`POST {base_url}/agent/events`, Bearer auth). **Best-effort:** `worker/CONTRACT.md` defines no agent-event sink yet — non-2xx/transport failures are logged and isolated. Coordinate with the Worker owner to add `POST /agent/events`. |
+| Worker | `worker` | `worker.enabled` + base URL | Forwards events to the Cloudflare Worker cloud/sync layer (`POST {base_url}/agent/events`, Bearer auth). **Best-effort:** `worker/CONTRACT.md` defines no agent-event sink yet, non-2xx/transport failures are logged and isolated. Coordinate with the Worker owner to add `POST /agent/events`. |
 | FCM | `fcm` | `fcm.enabled` + `FCM_PROJECT_ID` + Worker configured + `fcm_push_path` | **Optional, legacy, never required** for agent notification. Worker-mediated (the Worker owns the FCM token registry and `src/fcm.js`). Today the Worker contract only documents `POST /devices/test-push` (a manual test hook), so `fcm_push_path` defaults to empty and the channel honestly reports **unconfigured** until the Worker owner adds a per-event push endpoint. Direct FCM HTTP v1 from the agent is deliberately not implemented (would need google-auth JWT signing; not installed). |
-| Webhook | `webhook` | `webhook.enabled` + URL | POSTs the event JSON. URL from `NOTIFY_WEBHOOK_URL` (preferred — the URL may embed a token) or `notifications.webhook_url`. Timeout-bounded; failures isolated. Logs carry the host only, never the full URL. |
-| Telegram | `telegram` | `telegram` enabled + `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | Sends a human-readable message to a Telegram chat via a bot. Token from the `TELEGRAM_BOT_TOKEN` env var **only** (never in yaml — it is a secret); chat from `TELEGRAM_CHAT_ID` (env, preferred) or `notifications.telegram_chat_id`. `signal.detected` events arrive as a trade-signal card (symbol, direction, entry, SL, TP); other events as a one-line `[SEVERITY] event`. Setup: [TELEGRAM_SETUP.md](TELEGRAM_SETUP.md). |
+| Webhook | `webhook` | `webhook.enabled` + URL | POSTs the event JSON. URL from `NOTIFY_WEBHOOK_URL` (preferred, the URL may embed a token) or `notifications.webhook_url`. Timeout-bounded; failures isolated. Logs carry the host only, never the full URL. |
+| Telegram | `telegram` | `telegram` enabled + `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | Sends a human-readable message to a Telegram chat via a bot. Token from the `TELEGRAM_BOT_TOKEN` env var **only** (never in yaml, it is a secret); chat from `TELEGRAM_CHAT_ID` (env, preferred) or `notifications.telegram_chat_id`. `signal.detected` events arrive as a trade-signal card (symbol, direction, entry, SL, TP); other events as a one-line `[SEVERITY] event`. Setup: [TELEGRAM_SETUP.md](TELEGRAM_SETUP.md). |
 
 ## Severity routing
 
@@ -94,7 +94,7 @@ Unknown severities fall back to `agent`.
 | `notifications.channels.webhook` | `NOTIFY_CHANNEL_WEBHOOK` | `false` |
 | `notifications.channels.telegram` | `NOTIFY_CHANNEL_TELEGRAM` | `false` |
 | `notifications.webhook_url` | `NOTIFY_WEBHOOK_URL` | `""` |
-| (bot token — env only) | `TELEGRAM_BOT_TOKEN` | `""` |
+| (bot token, env only) | `TELEGRAM_BOT_TOKEN` | `""` |
 | `notifications.telegram_chat_id` | `TELEGRAM_CHAT_ID` | `""` |
 | `notifications.fcm_project_id` | `FCM_PROJECT_ID` | `""` |
 | `notifications.fcm_push_path` | `NOTIFY_FCM_PUSH_PATH` | `""` |
@@ -122,7 +122,7 @@ NOTIFICATIONS_ENABLED=1 scripts/forex notify --run
 NOTIFICATIONS_ENABLED=1 python3 -m agent.notifications.dispatcher
 ```
 
-A fresh dispatcher starts at the journal head (no history replay — the
+A fresh dispatcher starts at the journal head (no history replay, the
 SSE stream already delivered it); the cursor file
 `$FOREX_AGENT_HOME/run/notify.cursor` makes restarts resume where the
 last run stopped. Example systemd unit for a supervisor:
@@ -147,10 +147,10 @@ WantedBy=multi-user.target
 
 ## What the dispatcher is NOT
 
-* Not a second event bus — the bus (`agent/events/bus.py`) owns
+* Not a second event bus, the bus (`agent/events/bus.py`) owns
   publishing, validation, and the journal. The dispatcher is a
   read-only consumer.
-* Not on the trading path — it cannot request, modify, or close trades.
-* Not a replacement for SSE — the agent channel *is* the SSE journal;
+* Not on the trading path, it cannot request, modify, or close trades.
+* Not a replacement for SSE, the agent channel *is* the SSE journal;
   the dispatcher just guarantees journaled events also reach the
   optional sinks.

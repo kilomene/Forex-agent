@@ -1,4 +1,4 @@
-# EA redeploy verification (2026-09-23) — manual steps for MQL5-side logic
+# EA redeploy verification (2026-09-23), manual steps for MQL5-side logic
 
 The Python suite (`tests/test_ea_redeploy.py`) covers the EA's file
 contracts from the consumer side. The MQL5 logic itself cannot be unit

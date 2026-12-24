@@ -115,7 +115,7 @@ class TestEventJournal(JournalTestCase):
         self.assertEqual(self.store.event_journal_latest(limit=10), [])
 
     def test_publish_still_backward_compatible(self):
-        # Old-style call: no severity, no event_id — both auto-assigned.
+        # Old-style call: no severity, no event_id, both auto-assigned.
         evt = bus.publish({"event": "trade.executed", "symbol": "EURUSD",
                            "ticket": "9", "side": "SELL", "volume": 0.2})
         self.assertTrue(evt["event_id"].startswith("evt_"))

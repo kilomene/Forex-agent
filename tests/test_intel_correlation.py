@@ -16,7 +16,7 @@ def test_stacked_positive_same_direction_flagged():
     assert len(flags) == 1
     assert flags[0] == (
         "Correlated exposure: open BUY GBPUSD position is positively "
-        "correlated with this BUY EURUSD signal — this may be effectively "
+        "correlated with this BUY EURUSD signal, this may be effectively "
         "doubling the same directional bet rather than diversifying."
     )
 

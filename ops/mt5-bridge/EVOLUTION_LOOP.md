@@ -1,11 +1,11 @@
-# Continuous Evolution Loop — design doc
+# Continuous Evolution Loop, design doc
 
 **Status:** live 2026-10-18. **Owner:** Nova (CEO-agent), for Zenas.
 **Authority:** Zenas's standing orders of 2026-10-18 ("you're the builder",
 "everything would be done by you tho auto update and upgrading", every
 version end-to-end tested before install).
 
-## Standing principles (Zenas — verbatim, baked into every gate)
+## Standing principles (Zenas, verbatim, baked into every gate)
 
 1. **"The demo would still feel or be like real money to you."**
    Every demo dollar treated as real. No "it's only demo" leniency in any
@@ -34,7 +34,7 @@ Per Zenas's governing 2026-10-18 order ("everything would be done by
 you tho auto update and upgrading", every version end-to-end tested
 before install), proposals carry a tier:
 
-- **`auto`** — everything else: execution refactors, protection-plugin
+- **`auto`**, everything else: execution refactors, protection-plugin
   changes (still disabled-by-default at build; enablement only after
   the calm canary via `plugin-observe` / `plugin-enforce`), report
   upgrades, journaling, tooling, measurement, docs, EA updates (with
@@ -43,7 +43,7 @@ before install), proposals carry a tier:
   0.05%, `max_concurrent_trades` 10) is NOT an approval item: it is a
   pipeline-asserted invariant, verified post-install, rollback on
   drift.
-- **`zenas` (hard-blocked)** — ONLY:
+- **`zenas` (hard-blocked)**, ONLY:
   - **(a)** anything that would set `run/trading_enabled` to `"1"` /
     resume trading, and
   - **(b)** any change to `blocked_symbols`.
@@ -81,12 +81,12 @@ instead of waiting for an approval file.
 scan -> (a) -> (g) -> (b) -> (c) -> (e) -> (h)
 ```
 
-- **scan** — static tripwire: rejects any candidate that writes the
+- **scan**, static tripwire: rejects any candidate that writes the
   kill-switch file or sets `trading_enabled` to `"1"`. (The post-install
   asserts are the authoritative enforcement; this is the early tripwire.)
 - **(a) Full test suite green.** `python3 -m pytest tests/ -q` inside the
   candidate work tree (an isolated copy, so the candidate's own code is
-  what gets tested). Any failure rejects the version — except the two
+  what gets tested). Any failure rejects the version, except the two
   known Sunday market-closed environmental failures (below), and only
   while the market is actually closed per `market_hours`.
   `PYTHONPATH` includes `~/workspace/mt5` so
@@ -109,7 +109,7 @@ scan -> (a) -> (g) -> (b) -> (c) -> (e) -> (h)
     P&L >= current total P&L ("doesn't lose much" fails), no regression
     beyond 2% on Sharpe / profit factor / max drawdown, strict
     improvement on at least one of them, >= 30 attributable trades per
-    side and >= 50% attribution coverage — else "insufficient evidence"
+    side and >= 50% attribution coverage, else "insufficient evidence"
     rejects.
   - Documented replay simplifications (identical for both trees):
     `max_signal_age_hours=0` (staleness is unit-tested; old signals
@@ -126,7 +126,7 @@ scan -> (a) -> (g) -> (b) -> (c) -> (e) -> (h)
   isolated canary state, any kill-switch write attempt.
   If trading ever resumes, canary instead installs with tightened
   guards (max 1 concurrent position via a temporary, reverted config
-  overlay) — implemented, never exercised while halted.
+  overlay), implemented, never exercised while halted.
 - **(d) Auto-rollback.** Any guard trip during canary invokes
   `rollback.py --previous` automatically, verifies health, and journals
   the abort with evidence. (Pre-install there is nothing to restore;
@@ -142,7 +142,7 @@ scan -> (a) -> (g) -> (b) -> (c) -> (e) -> (h)
   2. `risk_config.json`: `risk_per_trade_pct == 0.05`,
      `max_concurrent_trades == 10`;
   3. `blocked_symbols` hash unchanged;
-  4. executor daemon alive — `/proc/<pid>/cmdline` argv[1] IS
+  4. executor daemon alive, `/proc/<pid>/cmdline` argv[1] IS
      `trade_executor.py` (name-mention matching is not accepted);
   5. `supervise_stack.py --health` exits 0 AND reports the executor pid.
 - **(f) Plugin two-stage enablement** (separate pipeline mode):
@@ -153,7 +153,7 @@ scan -> (a) -> (g) -> (b) -> (c) -> (e) -> (h)
   2. `pipeline.py plugin-enforce` flips the config to enforce ONLY when:
      the observe soak was calm (zero errors, block rate inside the
      proposal's preregistered expected bounds), and `trade_executor.py`
-     actually reads the `protections` config section — otherwise the
+     actually reads the `protections` config section, otherwise the
      flip would be a silent no-op, so the pipeline REFUSES instead.
 
 ## Version manifest
@@ -162,7 +162,7 @@ scan -> (a) -> (g) -> (b) -> (c) -> (e) -> (h)
 `version.json` (id, UTC timestamp, parent version, change summary,
 proposal id, tier, change class, author `"evolution-loop"`, status,
 gate results), `files/` (the candidate's changed files), `proposal.md`,
-`previous_snapshot/` (the tree live before install — the rollback
+`previous_snapshot/` (the tree live before install, the rollback
 source), `pytest_output.txt`, `staging_report.json`,
 `canary/canary_report.json`. `versions/installed.json` tracks
 `{current, previous}`. The previous version is always retained.
@@ -176,7 +176,7 @@ python3 ~/workspace/mt5/bridge/rollback.py --previous
 
 Restores `previous_snapshot` over the bridge, restarts the executor via
 `relaunch_executor.py`, verifies (daemon alive via `/proc` cmdline;
-specs fresh when the market is open — freshness is skipped on closed
+specs fresh when the market is open, freshness is skipped on closed
 weekends by design), journals `pipeline.rollback`, updates
 `installed.json`. Works even if the installed version is broken: stdlib
 only, no bridge imports. Overrides for sandbox/testing:
@@ -203,18 +203,18 @@ A version that "doesn't lose much" fails.
 
 ## Files
 
-- `evolve.py` — weekly pass (cron `project-evolution-weekly`).
-- `pipeline/` + `pipeline.py` — the install pipeline.
-- `rollback.py` — one-command rollback.
-- `proposals/<id>/` — proposal.md + patch.diff + tests/ (tier is
+- `evolve.py`, weekly pass (cron `project-evolution-weekly`).
+- `pipeline/` + `pipeline.py`, the install pipeline.
+- `rollback.py`, one-command rollback.
+- `proposals/<id>/`, proposal.md + patch.diff + tests/ (tier is
   `auto` for everything the pipeline installs; tier `zenas` is
   hard-blocked and refused); `applied.json` registry
   (content-hash dedupe); `idea_queue.json` (incomplete specs wait here;
   evolve.py never half-builds a proposal); `findings_YYYYMMDD.md`.
-- `versions/` — manifests, snapshots, reports; `installed.json`.
-- `run/evolution.log` — every pipeline/evolve run appends
+- `versions/`, manifests, snapshots, reports; `installed.json`.
+- `run/evolution.log`, every pipeline/evolve run appends
   `{utc, version/event, gates, decision}`.
-- `run/protections_observe.jsonl` — plugin observe evaluations.
+- `run/protections_observe.jsonl`, plugin observe evaluations.
 
 ## What the pipeline does NOT do
 

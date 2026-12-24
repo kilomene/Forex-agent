@@ -1,8 +1,7 @@
-# Security Review — Forex agent-native migration (Phase 8)
+# Security Review, Forex agent-native migration (Phase 8)
 
 **Date:** 2026-09-21
-**Scope:** whole `forex-agent/` subsystem on branch `agent-native-migration` —
-credential handling, shell/command injection, path traversal, tool-argument
+**Scope:** whole `forex-agent/` subsystem on branch `agent-native-migration`, credential handling, shell/command injection, path traversal, tool-argument
 validation, unauthenticated endpoints, and filesystem permissions.
 **Interfaces audited:** CLI (`scripts/forex`), localhost API
 (`scripts/local_api.py`), MCP server (`agent/mcp/server.py`), MT5 gateway
@@ -16,7 +15,7 @@ notification channels (`agent/notifications/`), storage (`storage/store.py`).
 
 1. **[HIGH] `forex config --json` printed the raw `NOTIFY_WEBHOOK_URL`.**
    The CLI's private `_redact()` masked key substrings
-   `password|secret|api_key|apikey|token` — the field name `webhook_url`
+   `password|secret|api_key|apikey|token`, the field name `webhook_url`
    matches none of them, so a token-embedded webhook URL (declared
    "may embed a token" in `config.py`) was emitted in plaintext.
    Verified live before the fix. **Fixed:** `scripts/forex` now also masks
@@ -26,8 +25,7 @@ notification channels (`agent/notifications/`), storage (`storage/store.py`).
 2. **[MEDIUM] `AppConfig.redacted()` under-covered its own contract.**
    `SECRET_KEYS` documents that `MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER`,
    `MT5_TERMINAL_PATH` "must never appear in logs / events / error
-   strings", but `redacted()` masked only `password`/`api_key`/`webhook_url`
-   — `login`, `server`, `terminal_path` passed through in plaintext.
+   strings", but `redacted()` masked only `password`/`api_key`/`webhook_url`, `login`, `server`, `terminal_path` passed through in plaintext.
    **Fixed:** new `REDACTED_FIELDS` set in `config/config.py` covers all
    six; `redacted()` masks them.
 
@@ -39,12 +37,12 @@ notification channels (`agent/notifications/`), storage (`storage/store.py`).
    `MT5_GATEWAY_TOKEN` and `NOTIFY_WEBHOOK_URL` to the installer's
    secrets-file population list (still 0600, never printed). The
    installer's credential-*detection* logic (MT5_LOGIN/PASSWORD/SERVER)
-   was intentionally left unchanged — installer-output tests assert it.
+   was intentionally left unchanged, installer-output tests assert it.
 
 4. **[LOW] Remote MT5 gateway bearer token could ride over plain HTTP.**
    Nothing warned when `MT5_GATEWAY_URL` used `http://`.
    **Fixed:** `RemoteMT5GatewayTransport` now logs a cleartext-token
-   warning for non-`https://` URLs (warn, don't refuse — LAN/test setups).
+   warning for non-`https://` URLs (warn, don't refuse, LAN/test setups).
 
 5. **[LOW] Uncapped `limit` on `/events` / `/events/latest` JSON polls.**
    A single localhost client could request an unbounded journal slice.
@@ -79,7 +77,7 @@ notification channels (`agent/notifications/`), storage (`storage/store.py`).
 - **Installer:** secrets written with Python single-quote escaping before
   the file is sourced (safe against `$(...)`/quotes in values); secrets
   never printed; `eval "v=\${$key:-}"` iterates a fixed key list.
-- **Path traversal:** no file path is built from tool arguments — event
+- **Path traversal:** no file path is built from tool arguments, event
   ids/signal ids are SQLite query parameters (all queries parameterized);
   CLI `events --since-id` is an id lookup, not a path.
 - **Argument validation:** symbol non-empty at tools + whitelist at
@@ -104,15 +102,14 @@ notification channels (`agent/notifications/`), storage (`storage/store.py`).
   dedicated `WebhookChannel` already logs host-only. Left as-is.
 - **`sed` substitution in the installer's systemd step** interpolates
   `$SOURCE` into the pattern: a source path containing `|`/`&`/backslashes
-  would break the generated unit (a broken install, not an exploit —
-  the path is the operator's own checkout). Left as-is.
+  would break the generated unit (a broken install, not an exploit, the path is the operator's own checkout). Left as-is.
 - **SQLite DB (`local.db`) and log files** inherit the process umask;
   they contain event/audit payloads (no secrets by design). Hardening the
   umask for every writer was judged out of scope for this pass.
 
 ## Tests
 
-New `tests/test_security.py` — 16 tests, all passing, each tied to a
+New `tests/test_security.py`, 16 tests, all passing, each tied to a
 finding above (webhook/credential redaction in CLI + `redacted()`,
 SECRET_KEYS contract, loopback bind, limit clamping, gateway allowlist +
 token refusal + cleartext warning, argument validation at registry/MCP,

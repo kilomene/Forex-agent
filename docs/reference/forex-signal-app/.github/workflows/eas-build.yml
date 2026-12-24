@@ -23,7 +23,7 @@ jobs:
           node-version: 20
 
       - name: Install dependencies
-        # Same retry pattern used in the ZAO CI fix — registry hiccups on
+        # Same retry pattern used in the ZAO CI fix, registry hiccups on
         # a fresh install shouldn't fail the whole workflow.
         run: |
           for i in 1 2 3; do

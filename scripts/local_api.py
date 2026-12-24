@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""local_api — localhost-only HTTP API for the Forex-agent subsystem.
+"""local_api, localhost-only HTTP API for the Forex-agent subsystem.
 
-Binds ONLY to 127.0.0.1 (never 0.0.0.0). No auth — the loopback bind IS
+Binds ONLY to 127.0.0.1 (never 0.0.0.0). No auth, the loopback bind IS
 the access control; do not expose this port beyond the host.
 
 Routes:
@@ -153,7 +153,7 @@ def _handle_events_sse(handler: BaseHTTPRequestHandler, query: dict) -> None:
 
     The stream tails the persistent delivery journal, so events published
     by other processes (daemons) are delivered too. Unknown resume_from /
-    ack ids get HTTP 400 (JSON) — a client holding an id the journal
+    ack ids get HTTP 400 (JSON), a client holding an id the journal
     never saw must notice, not silently miss events.
     """
     from agent.events import bus  # noqa: PLC0415
@@ -303,7 +303,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def run(port: int = DEFAULT_PORT) -> ThreadingHTTPServer:
-    # 127.0.0.1 ONLY — never 0.0.0.0. This bind is the access control.
+    # 127.0.0.1 ONLY, never 0.0.0.0. This bind is the access control.
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     logger.warning("forex-agent local API on http://127.0.0.1:%d (loopback only)",
                    server.server_address[1])

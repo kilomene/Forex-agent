@@ -107,7 +107,7 @@ def test_daily_loss_uses_equity_not_balance():
     store = FakeStore()
     _seed_day(store, 10000.0)
     rm = RiskManager(_risk(), store=store)
-    # Balance is flat — the old code would read 0% loss. Equity is down 4%.
+    # Balance is flat, the old code would read 0% loss. Equity is down 4%.
     broker = FakeBroker(balance=10000.0, equity=9600.0)
     res = rm.check(_signal(), broker)
     assert res.allowed is False

@@ -1,20 +1,20 @@
-# 30-Day Autonomous Demo Trading Experiment — Charter
+# 30-Day Autonomous Demo Trading Experiment, Charter
 
 **Experiment ID:** `forex-30day-001`
-**Start:** 2026-09-21 (Day 1) — **End:** 2026-10-21 (Day 30), 09:00 America/Los_Angeles
+**Start:** 2026-09-21 (Day 1), **End:** 2026-10-21 (Day 30), 09:00 America/Los_Angeles
 **Account:** MetaQuotes-Demo demo account, hedging mode. **No real money, ever.**
 **Strategy source:** NovaSignals EA (EMA20/EMA50 cross + RSI, M15, 77-symbol watchlist).
 **Executor:** `trade_executor.py` + `NovaTrader.mq5` (command consumer).
-**Status:** ACTIVE (activated 2026-09-21 by Zenas Ayansipe — "go").
+**Status:** ACTIVE (activated 2026-09-21 by Zenas Ayansipe, "go").
 
 ## 1. The goal (honestly stated)
 
-Zenas's rule: *"Not that there won't be losses, but the profit — wins — must be very
+Zenas's rule: *"Not that there won't be losses, but the profit, wins, must be very
 greater than the losses."*
 
 That is the **goal**, not a promise. Trading loses sometimes; the experiment's job is
 to find out whether this signal source, with disciplined risk, produces wins that
-outweigh losses over 30 days. Whatever happens — profit or loss — the final report
+outweigh losses over 30 days. Whatever happens, profit or loss, the final report
 documents it exactly. There is no cherry-picking: every signal, every decision, every
 fill, every close is journaled.
 
@@ -43,14 +43,14 @@ the whole experiment period.
 | Parameter | Default | Min | Max | Note |
 |---|---|---|---|---|
 | `risk_per_trade_pct` | 0.5 | 0.25 | 1.0 | clamped on load; clamping is journaled |
-| `max_concurrent_trades` | 100 (no cap) | 1 | none — cap lifted 2026-09-21 per user instruction ("trade as much as you can, no limit"); one position per symbol remains the natural limit |
-| `max_daily_loss_pct` | 2.0 | — | — | breach → kill switch `"0"` + journal |
-| `max_spread_points` | 50 | — | — | signals wider than this are skipped |
+| `max_concurrent_trades` | 100 (no cap) | 1 | none, cap lifted 2026-09-21 per user instruction ("trade as much as you can, no limit"); one position per symbol remains the natural limit |
+| `max_daily_loss_pct` | 2.0 |, |, | breach → kill switch `"0"` + journal |
+| `max_spread_points` | 50 |, |, | signals wider than this are skipped |
 
 - Volume is clamped to the broker's `volume_min`/`volume_max` and floored to
   `volume_step`; `tick_value<=0` → `skipped:bad_specs`.
 - One position per symbol at a time.
-- **Both directions** are traded (BUY and SELL) — as many signals as the risk
+- **Both directions** are traded (BUY and SELL), as many signals as the risk
   gates allow.
 - Gate order: `trading_disabled → stale_specs/sizing → dry_run → market_closed →
   non_demo_server → max_concurrent → symbol_already_open → spread_too_wide →
@@ -83,7 +83,7 @@ Monday 01:00 server).
 - **Weekend reflections** (Sat + Sun 10:00 PT): read the journal, compute win
   rate by symbol / direction / session / weekday, avg win, avg loss,
   expectancy; write `reflection` records to the journal and a proposal file
-  under `run/`. Proposals are **for Zenas's approval only — never auto-applied**.
+  under `run/`. Proposals are **for Zenas's approval only, never auto-applied**.
 - **Weekly review** (Mon 08:00 PT): `review_trades.py` proposal, same rule.
 - Market-closed time is study time: the reflection pass also notes streaks,
   worst symbols, worst sessions, and streaks of consecutive losers.
@@ -101,10 +101,10 @@ Monday 01:00 server).
   Initial push: trader code + this charter + README. Weekly: journal slice +
   review proposal pushed every Monday. 
 - Day 30 (2026-10-21 09:00 PT): `final_report.py` compiles `FINAL_REPORT.md`
-  from the journal — every trade, full statistics, all reflections, config
-  history — wins AND losses, then pushes journal + report.
+  from the journal, every trade, full statistics, all reflections, config
+  history, wins AND losses, then pushes journal + report.
 - The final report shows exactly what happened either way. No fabrication of
-  signals, trades, or P&L — ever.
+  signals, trades, or P&L, ever.
 
 ## 9. Hard constraints
 
@@ -118,7 +118,7 @@ Monday 01:00 server).
 
 ## 10. Experiment pre-registration protocol (Hummingbot-style honest lab book)
 
-No tweak — however small, however "obviously good" — ships on a hunch. Every
+No tweak, however small, however "obviously good", ships on a hunch. Every
 idea gets its own pre-registered test window, and the window's results are
 published win or lose.
 
@@ -127,25 +127,24 @@ published win or lose.
 1. **Pre-register BEFORE the window opens.** Fill in
    `experiment_preregistration_template.md` and save it as
    `run/prereg_<name>.md`. Exactly one idea per window; fixed window dates;
-   fixed risk ($100/trade, 10 concurrent — unchanged); fixed symbols; a
+   fixed risk ($100/trade, 10 concurrent, unchanged); fixed symbols; a
    config-snapshot reference (path + sha256 + date). Stop conditions are
-   defined upfront (drawdown halt level, minimum trades for a verdict) —
-   never invented mid-window.
+   defined upfront (drawdown halt level, minimum trades for a verdict), never invented mid-window.
 2. **The file is frozen at window start.** Any edit after the window opens is
    a protocol deviation and must be journaled as such; the window's results
    cannot be silently kept.
 3. **Trades are tagged by variant.** Journaled close events (and their linked
    `trade.decision` events) carry a `variant` tag naming the pre-registered
-   variant they belong to. The first variant is always the control — current
+   variant they belong to. The first variant is always the control, current
    behavior, unchanged.
 4. **weekend_reflection.py publishes per-variant P&L.** For every reflection
    date inside a prereg window, the reflection `.md` gains a "Pre-registered
    experiments" section and the journaled `reflection` event gains a
    `preregistration` block: per-variant trades, total P&L, expectancy,
-   Sharpe, profit factor, max drawdown — for EVERY variant, including losers.
+   Sharpe, profit factor, max drawdown, for EVERY variant, including losers.
    A losing variant is a result, not a failure; hiding one voids the window.
    Variants with no journaled trades yet are reported honestly ("no variant
-   data journaled yet") — numbers are never invented, never borrowed.
+   data journaled yet"), numbers are never invented, never borrowed.
    With no active prereg file, the section states "no pre-registered
    experiment for this window" and nothing else changes.
 5. **Metrics that decide** (per variant, from `performance.py`): Sharpe
@@ -156,14 +155,14 @@ published win or lose.
    minimum → **inconclusive**, never "promising".
 
 **Real-money standard (Zenas's standing principle, 2026-10-18):** every
-variant must be one we would run with actual capital — the same risk plan,
+variant must be one we would run with actual capital, the same risk plan,
 the same sizing, the same stops. No widened stops, no experimental leverage,
 no "let's see what happens" sizing justified by "it's only demo". The demo
 is a strict laboratory, not a permissive one: it exists to reject ideas
 cheaply, not to excuse sloppy ones. Treat every demo dollar as real money.
 
 **The shipping rule:** no tweak ships without moving the Phase-1 metrics on
-demo first — inside a pre-registered window, against the baseline, published
+demo first, inside a pre-registered window, against the baseline, published
 win or lose. Proposals remain for Zenas's approval only; the protocol
 changes how ideas are *tested*, never who *approves* them (§6, §9 stand).
 
@@ -179,8 +178,7 @@ pipeline instead of ad-hoc edits. Full design: `EVOLUTION_LOOP.md`.
 - **Weekly pass** (`evolve.py --weekly`, cron `project-evolution-weekly`):
   studies the journal + latest reflection + borrow-list, maintains tested
   proposals under `proposals/<id>/` (proposal.md + patch.diff + tests).
-- **Install pipeline** (`pipeline.py`): fixed gate order, no skipping —
-  full test suite green -> EA recompile (when .mq5 changes) -> staging
+- **Install pipeline** (`pipeline.py`): fixed gate order, no skipping, full test suite green -> EA recompile (when .mq5 changes) -> staging
   replay of real signals through the real gates (refactors must be
   decision-identical; behavior changes must win on Sharpe / max drawdown
   / profit factor with the real-money standard: "doesn't lose much"
@@ -190,18 +188,17 @@ pipeline instead of ad-hoc edits. Full design: `EVOLUTION_LOOP.md`.
   supervisor healthy).
 - **Approval tier** (corrected 2026-10-18 per Zenas's governing
   "auto update and upgrading" order): everything except the two
-  hard-blocked classes flows automatically through the full gate chain
-  — execution refactors, protection-plugin changes
+  hard-blocked classes flows automatically through the full gate chain, execution refactors, protection-plugin changes
   (disabled-by-default at build; enablement only after the calm canary
   via `plugin-observe` / `plugin-enforce`), report upgrades,
   journaling/tooling/docs, EA updates (with MQL5 recompile). The ONLY
-  hard-blocked classes — never installed by the pipeline, Zenas's own
-  actions — are (a) anything that would resume trading
+  hard-blocked classes, never installed by the pipeline, Zenas's own
+  actions, are (a) anything that would resume trading
   (`run/trading_enabled` -> `"1"`; auto-updates NEVER resume trading)
   and (b) any change to `blocked_symbols` (the GBPZAR exclusion is
   Zenas's pending decision). Risk config (0.05% / 10 concurrent) is a
   pipeline-asserted invariant, verified post-install with rollback on
-  drift — not an approval item.
+  drift, not an approval item.
 - **Rollback**: `python3 rollback.py --previous` restores the last good
   version, restarts the daemon, verifies health, journals the event.
 - **Manifests**: `versions/<id>/` holds version.json, file snapshots,

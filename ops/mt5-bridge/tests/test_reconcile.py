@@ -119,7 +119,7 @@ def test_volume_mismatch_broker_larger():
 
 
 def test_no_false_closed_claims():
-    # Across every scenario, reconcile() only emits findings — it never
+    # Across every scenario, reconcile() only emits findings, it never
     # emits a trade.closed claim. Broker confirmation is the only closer.
     scenarios = [
         ([bpos(ticket=99)], [], []),

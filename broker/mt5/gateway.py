@@ -1,5 +1,5 @@
 """
-MT5 gateway transport — the defined-operation contract between the Linux
+MT5 gateway transport, the defined-operation contract between the Linux
 agent host and a MetaTrader5 execution environment.
 
 The operation set is FIXED (see gateway_contract.md). Two transports:
@@ -9,16 +9,16 @@ The operation set is FIXED (see gateway_contract.md). Two transports:
     an MT5 terminal, or a Wine-compatible runtime). See RUNTIME.md.
 
   * RemoteMT5GatewayTransport (below): stdlib-only HTTP client for a
-    REMOTE gateway host — a separate machine that runs the MT5 terminal
+    REMOTE gateway host, a separate machine that runs the MT5 terminal
     plus a small HTTP service exposing exactly the operation set below,
     authenticated with a bearer token.
 
-SECURITY — no arbitrary command execution, ever:
+SECURITY, no arbitrary command execution, ever:
   * The client exposes EXPLICIT per-operation methods only. There is no
     generic execute()/command()/rpc() API, and `_request()` refuses any
     operation name not present in OPERATIONS (GATEWAY_REJECTED).
   * Adding a new capability means adding a new explicit method AND a new
-    contract entry — never a stringly-typed back door.
+    contract entry, never a stringly-typed back door.
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ class MT5Transport(abc.ABC):
     @abc.abstractmethod
     def ping(self) -> bool:
         """Transport reachability + auth check. True when the runtime answers.
-        Never raises — use check() when the failure reason matters."""
+        Never raises, use check() when the failure reason matters."""
 
     def check(self) -> None:
         """Raise unless the transport answers and authenticates.
@@ -169,14 +169,14 @@ def _parse_time(value: Any, op: str) -> datetime:
 
 
 # ---------------------------------------------------------------------------
-# Remote gateway transport — HTTP + bearer token, stdlib only
+# Remote gateway transport, HTTP + bearer token, stdlib only
 # ---------------------------------------------------------------------------
 
 class RemoteMT5GatewayTransport(MT5Transport):
     """HTTP client for a remote MT5 gateway host.
 
     Auth: bearer token (constructor arg or MT5_GATEWAY_TOKEN env). The
-    token is REQUIRED — a remote gateway never runs unauthenticated.
+    token is REQUIRED, a remote gateway never runs unauthenticated.
     """
 
     def __init__(
@@ -204,7 +204,7 @@ class RemoteMT5GatewayTransport(MT5Transport):
             # plain HTTP it is readable on the wire. Refusing would brick
             # legitimate LAN/test setups, so warn loudly instead.
             logger.warning(
-                "MT5 gateway URL %r does not use https:// — the bearer "
+                "MT5 gateway URL %r does not use https://, the bearer "
                 "token is sent in cleartext. Use https in production.",
                 url.split("@")[-1],
             )
@@ -280,7 +280,7 @@ class RemoteMT5GatewayTransport(MT5Transport):
                 detail={"op": op},
             )
         if not body["ok"]:
-            # Semantic failure from the gateway — codes pass through so
+            # Semantic failure from the gateway, codes pass through so
             # callers see INVALID_SYMBOL / MARKET_CLOSED / etc., not a
             # transport error.
             raise BrokerError(

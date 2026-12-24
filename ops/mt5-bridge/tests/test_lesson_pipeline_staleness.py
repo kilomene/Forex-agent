@@ -2,7 +2,7 @@
 (Racheal engagement #5, 2026-10-13).
 
 Defect: nothing ran trade_learning.ingest_all between 2026-10-13 10:50 UTC
-and 13:06 UTC (it was solely T6's sweep duty) — 21,108 journal lines,
+and 13:06 UTC (it was solely T6's sweep duty), 21,108 journal lines,
 including 3 trade.closed events, went un-ingested and the learning store
 went stale. The durable repair is the `learning-ingest` 15-min cron; these
 tests pin the code-level contract that makes the cron effective:

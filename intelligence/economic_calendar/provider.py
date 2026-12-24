@@ -1,4 +1,4 @@
-"""Economic calendar — provider INTERFACE only.
+"""Economic calendar, provider INTERFACE only.
 
 There is no calendar data source in this subsystem, and there must never be
 fabricated events. `get_calendar()` honestly reports
@@ -15,7 +15,7 @@ contract the Worker's `get_economic_calendar` tool documented:
                            "title": ...}]}
 
 Secrets (NEWS_CALENDAR_URL / NEWS_CALENDAR_API_KEY) come from env or the
-0600 secrets file — never hardcoded, never logged.
+0600 secrets file, never hardcoded, never logged.
 """
 
 import abc
@@ -45,12 +45,12 @@ class CalendarProvider(abc.ABC):
 
 
 def get_calendar(symbol=None, hours_ahead: int = 24, provider: CalendarProvider = None) -> dict:
-    """Upcoming high-impact events for a symbol's currencies — honestly.
+    """Upcoming high-impact events for a symbol's currencies, honestly.
 
     With no provider configured (the current state), returns
     {"available": False, "reason": "no provider configured"}.
     With a provider, returns {"available": True, "events": [...], "source": name}.
-    Provider failures degrade to available=False with the reason — never to
+    Provider failures degrade to available=False with the reason, never to
     invented events.
     """
     if provider is None:
@@ -58,7 +58,7 @@ def get_calendar(symbol=None, hours_ahead: int = 24, provider: CalendarProvider 
     now = datetime.now(timezone.utc)
     try:
         events = provider.fetch(now, now + timedelta(hours=hours_ahead))
-    except Exception as exc:  # noqa: BLE001 — degrade honestly, never fabricate
+    except Exception as exc:  # noqa: BLE001, degrade honestly, never fabricate
         return {"available": False, "reason": f"calendar provider error: {type(exc).__name__}"}
     if symbol:
         wanted = {c for c in _symbol_currencies(symbol)}

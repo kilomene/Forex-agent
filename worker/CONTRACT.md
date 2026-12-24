@@ -29,11 +29,11 @@ client, bad secret, malformed header) are indistinguishable by design.
   `NOT_FOUND` (404) · `CONFLICT` (409) · `RATE_LIMITED` (429) ·
   `INTERNAL` (500).
 - `409 CONFLICT` means "the resource exists but is not in a state that
-  allows this transition" — never retry blindly; re-fetch and reconcile.
+  allows this transition", never retry blindly; re-fetch and reconcile.
 - Rate limits (per client_id, per 60s window, best-effort per isolate):
   `POST /signals` ≤ 30/min · all routes ≤ 120/min · failed auth ≤ 20/min
   per source IP. Exceeded → `429 {"error":...,"code":"RATE_LIMITED"}`.
-- `POST /signals` is NOT idempotent — the reporter must dedupe (e.g. by
+- `POST /signals` is NOT idempotent, the reporter must dedupe (e.g. by
   `candle_time` per symbol) before reporting. State-transition routes are
   guarded: repeating a completed transition returns `409`, which the
   client should treat as "already applied, re-fetch to confirm".
@@ -61,12 +61,12 @@ client, bad secret, malformed header) are indistinguishable by design.
 }
 ```
 
-`skipped_by_agent` is legacy (old Worker auto-flow) — the new Worker never
+`skipped_by_agent` is legacy (old Worker auto-flow), the new Worker never
 writes it, but old rows may exist.
 
 ## 3. Routes
 
-### 3.1 `POST /signals` — report a newly detected signal
+### 3.1 `POST /signals`, report a newly detected signal
 
 Stores the signal as `pending` and fires a push notification. Performs no
 reasoning and never auto-approves.
@@ -91,52 +91,52 @@ Request:
 Responses: `201 {"signal_id": "uuid"}` ·
 `400 VALIDATION_ERROR` (missing required field) · `401` · `429`.
 
-### 3.2 `GET /signals/pending-approved` — poll approved-but-unexecuted
+### 3.2 `GET /signals/pending-approved`, poll approved-but-unexecuted
 
 Response: `200 {"signals": [<signal>, ...]}` ordered oldest-first. Empty
 array (not 404) when none.
 
-### 3.3 `POST /signals/:id/executed` — report execution result
+### 3.3 `POST /signals/:id/executed`, report execution result
 
 Request: `{"mt5_result": {...}, "spread_at_entry": 0.0002, "lot_size": 0.1}`
 (all optional). Guards: `404` unknown id · `409` unless status is
 `approved`. Response: `200 {"ok": true}`. Sends push.
 
-### 3.4 `POST /signals/:id/rejected` — report risk-check rejection
+### 3.4 `POST /signals/:id/rejected`, report risk-check rejection
 
 Request: `{"reason": "..."}` (optional). Guards: `404` · `409` unless
 `approved`. Sets `rejected_by_risk` + `rejection_reason`. Response:
 `200 {"ok": true}`. Sends push.
 
-### 3.5 `POST /signals/:id/failed` — report broker order failure (NEW)
+### 3.5 `POST /signals/:id/failed`, report broker order failure (NEW)
 
 Request: `{"reason": "...", "mt5_error": "..."}` (at least one
 recommended; stored truncated to 500 chars). Guards: `404` ·
 `409` if status is `closed` or `executed`. Sets `failed` +
 `failure_reason`. Response: `200 {"ok": true}`. Sends push.
 
-### 3.6 `GET /signals?status=<s>&limit=<n>` — list signals
+### 3.6 `GET /signals?status=<s>&limit=<n>`, list signals
 
 Query: `status` optional (exact status string) · `limit` optional,
 default 50. Response: `200 {"signals": [...]}` newest-first.
 
-### 3.7 `GET /signals/:id` — one signal
+### 3.7 `GET /signals/:id`, one signal
 
 Response: `200 {"signal": <signal>}` · `404`.
 
-### 3.8 `POST /signals/:id/approve` — approve a pending signal
+### 3.8 `POST /signals/:id/approve`, approve a pending signal
 
 No body. Guards: `404` · `409` unless `pending` · `409` while the kill
 switch is engaged. Response: `200 {"ok": true}`. The approver is the
-external agent (subsystem signal monitor) or a human — the Worker never
+external agent (subsystem signal monitor) or a human, the Worker never
 approves on its own.
 
-### 3.9 `POST /signals/:id/reject` — reject a pending signal
+### 3.9 `POST /signals/:id/reject`, reject a pending signal
 
 No body. Guards: `404` · `409` unless `pending`. Sets
 `rejected_by_user`. Response: `200 {"ok": true}`.
 
-### 3.10 `POST /signals/:id/closed` — report a closed position
+### 3.10 `POST /signals/:id/closed`, report a closed position
 
 Request:
 ```jsonc
@@ -154,12 +154,12 @@ RECORD (see §4); it never generates reflection text. If
 `reflection_text` is absent, the record is stored with a placeholder.
 Response: `200 {"ok": true, "outcome": "win"}`. Sends push.
 
-### 3.11 `POST /devices/register` — register an FCM token
+### 3.11 `POST /devices/register`, register an FCM token
 
 Request: `{"token": "..."}` → `400 VALIDATION_ERROR` if missing.
 Response: `200 {"ok": true}`. Idempotent (upsert on token).
 
-### 3.12 `POST /devices/test-push` — test push to all devices
+### 3.12 `POST /devices/test-push`, test push to all devices
 
 Response: `200 {"ok": bool, "sent": n, "total": m}` ·
 `400` when no devices are registered.
@@ -268,6 +268,6 @@ pending.
 
 `GET /settings/ai-provider`, `GET|POST /settings/custom-ai`,
 `POST /settings/custom-ai/clear`, `POST /settings/custom-ai/test-vm`,
-`POST /settings/custom-ai/test-model` — provider configuration belongs
-to the external agent. `env.WORKER_API_KEY` bearer auth — replaced by
+`POST /settings/custom-ai/test-model`, provider configuration belongs
+to the external agent. `env.WORKER_API_KEY` bearer auth, replaced by
 per-client credentials (§0).

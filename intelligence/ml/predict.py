@@ -1,4 +1,4 @@
-"""ML prediction interface — honestly unavailable, serving PARKED.
+"""ML prediction interface, honestly unavailable, serving PARKED.
 
 This is the subsystem's replacement for the Worker's `get_ml_prediction`
 tool. There is no labeled dataset, no trained model, and no serving
@@ -17,13 +17,13 @@ model exists would be theater. The path to un-parking is explicit:
      intelligence.ml.features.FEATURE_COLUMNS from live signals
   4. ONLY then does this module get a real backend
 
-Until then the subsystem works fully with ML disabled — no strategy, risk
+Until then the subsystem works fully with ML disabled, no strategy, risk
 check, or daemon may treat a missing prediction as a negative signal.
 """
 
 
 def get_ml_prediction(features=None, model=None) -> dict:
-    """Win-probability estimate for a setup — honestly unavailable.
+    """Win-probability estimate for a setup, honestly unavailable.
 
     `features`: dict of FEATURE_COLUMNS values (accepted for interface
     compatibility; unused while parked). Returns available=False until a

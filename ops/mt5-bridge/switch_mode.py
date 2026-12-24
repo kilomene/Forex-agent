@@ -20,8 +20,7 @@ Rules enforced:
     operator logs the MT5 terminal into the LIVE account first, then runs
     this command.
   * Refused while broker positions are open, unless --allow-with-positions
-    (explicit policy override; positions are never carried across modes —
-    resolve them first).
+    (explicit policy override; positions are never carried across modes, resolve them first).
   * Switching never resets risk controls, journals, configs, or AI memory.
   * On LIVE failure the mode stays as it was. There is no fallback.
 """

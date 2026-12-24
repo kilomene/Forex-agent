@@ -1,5 +1,5 @@
 """
-Event shim — the local end of the event system (TARGET §4).
+Event shim, the local end of the event system (TARGET §4).
 
 emit(event: dict) validates the event, then tries to forward it to the
 real bus at agent.events.bus.publish (owned by the interface-builder);
@@ -75,14 +75,14 @@ def _forward(event: dict) -> bool:
 def emit(event: dict) -> dict:
     """Validate and publish; falls back to the in-process queue when the
     real bus isn't importable. Returns the normalized event. Never raises
-    on bus failure — producers must not break because observability is
+    on bus failure, producers must not break because observability is
     down (the queue preserves the events)."""
     event = validate(event)
     try:
         if _forward(event):
             return event
     except Exception:
-        logger.exception("Event bus publish failed — queueing locally.")
+        logger.exception("Event bus publish failed, queueing locally.")
     _queue.append(event)
     return event
 

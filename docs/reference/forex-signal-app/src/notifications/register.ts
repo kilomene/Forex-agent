@@ -2,14 +2,14 @@
  * Registers this device for push notifications from forex-signal-worker.
  *
  * IMPORTANT: the Worker sends pushes via FCM's HTTP v1 API directly (see
- * forex-signal-worker/src/fcm.js) — not through Expo's push notification
+ * forex-signal-worker/src/fcm.js), not through Expo's push notification
  * service. That means this needs the device's raw FCM token
  * (getDevicePushTokenAsync), not an Expo push token
  * (getExpoPushTokenAsync).
  *
  * This has a real consequence: raw FCM tokens require a native Firebase
  * config (google-services.json) baked into the build, which means this
- * WILL NOT WORK in Expo Go — it requires an EAS development or production
+ * WILL NOT WORK in Expo Go, it requires an EAS development or production
  * build, same as your other native-capable apps (TELSA, BITGEN) built via
  * GitHub Actions CI rather than Expo Go.
  */

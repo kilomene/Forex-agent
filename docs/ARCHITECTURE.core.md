@@ -1,4 +1,4 @@
-# ARCHITECTURE — core, broker, config
+# ARCHITECTURE, core, broker, config
 
 Companion to the top-level `ARCHITECTURE.md`. Covers the three areas
 owned by the core-builder: `core/`, `broker/`, `config/`.
@@ -18,7 +18,7 @@ agent / daemon / CLI
         │  TradeRequest (signal_id, symbol, direction, SL, TP, idempotency_key)
         ▼
 ┌─────────────────────────┐
-│  core/execution/gateway │  THE choke point — no other path to submit_order
+│  core/execution/gateway │  THE choke point, no other path to submit_order
 │  1. idempotency replay  │
 │  2. kill switch         │── engaged → block (fail-closed on unreadable latch)
 │  3. symbol whitelist    │
@@ -31,7 +31,7 @@ agent / daemon / CLI
         │  every decision audit-logged + event emitted
         ▼
 ┌─────────────────────────┐
-│  broker.BrokerAdapter   │  MT5, paper, or disconnected — same interface
+│  broker.BrokerAdapter   │  MT5, paper, or disconnected, same interface
 └─────────────────────────┘
 ```
 
@@ -54,15 +54,15 @@ Key invariants:
 - **Secrets never logged.** `AppConfig.redacted()` is the only printable
   form; the secrets file must be `0600` (a warning is emitted otherwise).
 
-## 2. core/ — deterministic trading logic, no I/O to the broker
+## 2. core/, deterministic trading logic, no I/O to the broker
 
 ```
 core/
 ├── events.py          # shim: validate (TARGET §4) → agent.events.bus.publish,
 │                      #   else module-level in-process queue (drain_queue)
 ├── market/            # Candle dataclass + closed-candle contract + chart payloads
-├── indicators/        # EMA / RSI / ATR — verbatim port, pure functions
-├── smc/               # deterministic SMC — verbatim port
+├── indicators/        # EMA / RSI / ATR, verbatim port, pure functions
+├── smc/               # deterministic SMC, verbatim port
 ├── signals/           # Signal dataclass + lifecycle + dedup by (symbol, candle_time)
 ├── strategies/        # EmaRsiStrategy.evaluate(symbol, candles) -> Signal | None
 │                      #   EXCLUDES the forming candle (repaint fix)
@@ -94,14 +94,14 @@ Events emitted (all schema-conformant with `agent/events/bus.py`):
 `kill_switch.activated`, `position.closed`, `position.external_close`.
 See `core/API_DEPS.md` for the exact field contracts.
 
-## 3. broker/ — the MT5 quarantine
+## 3. broker/, the MT5 quarantine
 
 ```
 broker/
 ├── __init__.py        # BrokerAdapter interface + dataclasses + error codes
 ├── disconnected.py    # raises BROKER_UNAVAILABLE for every operation
 └── mt5/
-    ├── adapter.py     # MT5Adapter — the ONLY file that may import MetaTrader5
+    ├── adapter.py     # MT5Adapter, the ONLY file that may import MetaTrader5
     └── shared.py      # magic number, comment convention, shared helpers
 ```
 
@@ -117,7 +117,7 @@ Conventions: `MAGIC_NUMBER = 20260817` tags every bot order;
 `is_own_position()` / `Position.is_own` / `Position.signal_id()` keep
 manual/foreign positions out of every count, exit pass, and stat.
 
-## 4. config/ — one surface, secrets via environment
+## 4. config/, one surface, secrets via environment
 
 `config/defaults.yaml` holds every default (mode, broker, symbols,
 strategy, risk, autonomy, worker, exits, performance, kill switch,

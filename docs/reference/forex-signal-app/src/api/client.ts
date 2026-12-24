@@ -1,6 +1,6 @@
 /**
  * Typed client for forex-signal-worker's API. Every method here maps
- * 1:1 to a real route already built and tested in the Worker — see
+ * 1:1 to a real route already built and tested in the Worker, see
  * forex-signal-worker/src/index.js for the source of truth.
  */
 

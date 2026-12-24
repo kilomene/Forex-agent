@@ -2,8 +2,7 @@
 
 Every gateway operation (request_trade / modify_position / close_position)
 carries a request_id (uuid). A repeated request_id returns the ORIGINAL
-decision/result — no double execution, no double modify, no double close —
-and the idempotency record is persisted in SQLite (execution_idempotency)
+decision/result, no double execution, no double modify, no double close, and the idempotency record is persisted in SQLite (execution_idempotency)
 so it survives process restart.
 """
 

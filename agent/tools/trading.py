@@ -7,8 +7,7 @@ mandatory SL, per-trade risk, daily loss (on equity), position/exposure
 limits, volume clamping to broker steps, spread limits, market-open
 check, and symbol whitelist. Every decision is audit-logged by the
 gateway via storage, and the gateway itself emits the trade lifecycle
-events (trade.requested/executed/rejected, risk.blocked, kill_switch.activated)
-— this module never re-emits trade events; it only announces
+events (trade.requested/executed/rejected, risk.blocked, kill_switch.activated), this module never re-emits trade events; it only announces
 kill_switch.cleared, which the gateway stays silent on.
 
 Nothing in this module may import the broker package or MetaTrader5.
@@ -42,7 +41,7 @@ def _supports_request_id(fn) -> bool:
 
     Seam compatibility: older gateway doubles (e.g. the interface
     fakes) predate request_id. We degrade to the legacy signature
-    rather than failing — never by retrying a call that may already
+    rather than failing, never by retrying a call that may already
     have executed.
     """
     try:
@@ -61,7 +60,7 @@ def _gateway_call(fn, *args, request_id=None, **kwargs):
 def _decision_to_result(decision) -> dict:
     """Map core.execution.gateway.GatewayDecision to a tool result.
 
-    The result always carries the lifecycle ``state`` — "executed"
+    The result always carries the lifecycle ``state``, "executed"
     appears ONLY after broker confirmation; dry-run or unconfirmed
     submissions report their true state (dry_run_simulated, rejected,
     failed, ...), never executed.
@@ -106,7 +105,7 @@ def forex_request_trade(symbol: str, direction: str, volume: float,
     INVALID_SYMBOL, ...). Trades are never reported as executed before
     broker confirmation: dry-run replays report state "dry_run_simulated".
     ``request_id`` (uuid) is the idempotency identity: repeating a
-    request_id returns the ORIGINAL decision — never a second order.
+    request_id returns the ORIGINAL decision, never a second order.
     """
     gateway, error = _gateway()
     if error:
@@ -162,7 +161,7 @@ def forex_close_position(ticket, request_id: Optional[str] = None) -> dict:
     is engaged. The gateway audit-logs the decision and emits
     position.closed; the broker-confirmed close price is returned.
     ``request_id`` (uuid) is the idempotency identity: repeating a
-    request_id returns the ORIGINAL result — never a second close.
+    request_id returns the ORIGINAL result, never a second close.
     """
     gateway, error = _gateway()
     if error:
@@ -186,7 +185,7 @@ def forex_modify_position(ticket, stop_loss: Optional[float] = None,
     blocked while the kill switch is engaged. The gateway audit-logs
     the decision and emits position.modified. ``request_id`` (uuid) is
     the idempotency identity: repeating a request_id returns the
-    ORIGINAL result — never a second modify.
+    ORIGINAL result, never a second modify.
     """
     gateway, error = _gateway()
     if error:
@@ -210,7 +209,7 @@ def forex_modify_position(ticket, stop_loss: Optional[float] = None,
 def forex_kill_switch(engage: bool = True, reason: Optional[str] = None) -> dict:
     """Engage or clear the kill switch via the gateway's KillSwitch.
 
-    The latch lives in storage (get/set_kill_switch) — the source of
+    The latch lives in storage (get/set_kill_switch), the source of
     truth; KillSwitch fails CLOSED (unreadable latch => trading stops).
     Engaging also triggers the gateway to block all new entries, and the
     health_monitor daemon sweeps open positions closed. The gateway emits

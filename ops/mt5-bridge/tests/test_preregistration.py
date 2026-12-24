@@ -49,7 +49,7 @@ def filled_template(name="cooldown-6h", start=None, end=None):
     # fill the human sections
     text = text.replace(
         "<State the single idea this window tests, in one or two sentences.\n"
-        "If you have two ideas, you need two windows — never test two ideas in one\n"
+        "If you have two ideas, you need two windows, never test two ideas in one\n"
         "window, because then neither result means anything.>",
         "A 6-hour same-symbol cooldown after any close reduces M15 churn.")
     text = text.replace(
@@ -61,13 +61,13 @@ def filled_template(name="cooldown-6h", start=None, end=None):
     text = text.replace("- **Window end:** <YYYY-MM-DD> (no trades after this date count)",
                         f"- **Window end:** {end} (no trades after this date count)")
     text = text.replace(
-        "<List the symbols this window covers — either the full 77-symbol watchlist\n"
+        "<List the symbols this window covers, either the full 77-symbol watchlist\n"
         "or an explicit subset. A subset must be named here BEFORE the window opens;\n"
         "shrinking the list mid-window because a symbol is losing is\n"
         "cherry-picking, not science.>",
         "Full 77-symbol watchlist.")
     text = text.replace(
-        "- Snapshot reference: <path + sha256 + date — copy from the PREREG block>",
+        "- Snapshot reference: <path + sha256 + date, copy from the PREREG block>",
         "- Snapshot reference: run/risk_config.json @ 2026-10-10 (sha256:deadbeef)")
     text = text.replace("**$<X>** (copy from the PREREG block)", "**$500**")
     text = text.replace("**<N>** trades fire per\n  variant (copy from the PREREG block)",
@@ -75,7 +75,7 @@ def filled_template(name="cooldown-6h", start=None, end=None):
     text = text.replace("**<N>** trades fire per variant (copy from the PREREG block)",
                         "**20** trades fire per variant")
     text = text.replace("<min_trades>", "20")
-    text = text.replace("- **<variant-a>** (control): <what it does — current behavior, unchanged>",
+    text = text.replace("- **<variant-a>** (control): <what it does, current behavior, unchanged>",
                         "- **baseline** (control): current behavior, unchanged")
     text = text.replace("- **<variant-b>**: <what changes, precisely enough that someone else could\n  reimplement it>",
                         "- **cooldown-6h**: no new position on a symbol within 6h of its last close")
@@ -150,7 +150,7 @@ def test_validate_catches_bad_header():
                for e in prereg.validate(flipped))
 
     no_variants = filled_template().replace(
-        "variants: baseline, cooldown-6h", "variants: ,")
+        "variants: baseline, cooldown-6h", "variants:,")
     assert any("variants" in e for e in prereg.validate(no_variants))
 
     no_header = "# no header here\n## Idea under test\n"
@@ -306,7 +306,7 @@ def test_charter_append_did_not_corrupt():
     with open(CHARTER, encoding="utf-8") as f:
         text = f.read()
     # original charter still intact
-    assert text.startswith("# 30-Day Autonomous Demo Trading Experiment — Charter")
+    assert text.startswith("# 30-Day Autonomous Demo Trading Experiment, Charter")
     for n in range(1, 10):
         assert f"## {n}." in text, f"original section {n} missing"
     assert "Only Zenas re-enables trading after a trip." in text

@@ -1,4 +1,4 @@
-# API_DEPS — storage/
+# API_DEPS, storage/
 
 `storage/` is the **local** persistence layer. It has **no cross-area imports**:
 it depends only on the Python standard library (`sqlite3`, `threading`, `json`).

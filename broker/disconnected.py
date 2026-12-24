@@ -1,5 +1,5 @@
 """
-DisconnectedAdapter — lets core run on Linux with no broker attached.
+DisconnectedAdapter, lets core run on Linux with no broker attached.
 
 Every broker operation raises BrokerError(BROKER_UNAVAILABLE). Read-only
 introspection (health()) reports the disconnected state without raising,
@@ -81,7 +81,7 @@ class DisconnectedAdapter(BrokerAdapter):
 
     def broker_status(self) -> dict:
         """Structured status: nothing is configured, so every capability
-        flag is False. Honest by construction — no probes, no fake data."""
+        flag is False. Honest by construction, no probes, no fake data."""
         return {"broker": {
             "provider": "disconnected",
             "configured": False,

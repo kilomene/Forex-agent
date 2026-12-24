@@ -1,7 +1,7 @@
 """Session, calendar, experience, and health capabilities.
 
 - forex.get_session: port of the Worker get_session_info tool, served by
-  intelligence.correlation (the real knowledge.js port) — pure.
+  intelligence.correlation (the real knowledge.js port), pure.
 - forex.get_calendar: port of get_economic_calendar - delegates to
   intelligence.economic_calendar; honest available:false until a
   CalendarProvider is configured (never invents events).
@@ -66,7 +66,7 @@ def forex_get_calendar(symbol: str | None = None, hours_ahead: int = 24) -> dict
 
     Delegates to intelligence.economic_calendar (the real port of the
     Worker get_economic_calendar tool). With no CalendarProvider
-    configured it returns available:false honestly — never invents events.
+    configured it returns available:false honestly, never invents events.
     """
     try:
         hours_ahead = max(1, min(int(hours_ahead), 24 * 14))

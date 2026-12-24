@@ -1,9 +1,7 @@
 """Notification dispatcher: delivery journal -> channels.
 
 Consumes the durable delivery journal via the event bus's PUBLIC read
-API only (``latest_events`` / ``replay_after`` / ``last_event_id``) —
-the bus module is owned by another builder and is never modified here —
-and routes each event to the channels selected for its severity.
+API only (``latest_events`` / ``replay_after`` / ``last_event_id``), the bus module is owned by another builder and is never modified here, and routes each event to the channels selected for its severity.
 
 Failure semantics
 -----------------
@@ -11,9 +9,9 @@ Failure semantics
   journal: every ``send()`` is wrapped, failures are logged, dispatch
   continues.
 * Retries are bounded (default: 1 retry) and apply to NOTIFICATION
-  delivery only. This package never touches trade execution — the
+  delivery only. This package never touches trade execution, the
   execution gateway lives below the agent layer and is not reachable
-  from here — so there is no financial-execution path to retry.
+  from here, so there is no financial-execution path to retry.
 * Each event is processed at most once per dispatcher lifetime: the
   cursor advances on ``event_id`` and a bounded seen-set dedups replays.
   Optional sinks are at-least-once across restarts (the agent channel is
@@ -175,7 +173,7 @@ class NotificationDispatcher:
             try:
                 chl.send(event)
                 return "sent"
-            except Exception as exc:  # noqa: BLE001 — isolated by design
+            except Exception as exc:  # noqa: BLE001, isolated by design
                 last_error = str(exc)
                 logger.warning(
                     "notify: channel %s attempt %d/%d failed for %s: %s",
@@ -198,14 +196,14 @@ class NotificationDispatcher:
         """Process every journaled event newer than the cursor.
 
         Returns the number of events dispatched. Never raises: journal
-        read failures are logged and retried on the next pass — the
+        read failures are logged and retried on the next pass, the
         journal itself is untouched.
         """
         try:
             events = self._next_batch()
         except (RuntimeError, ValueError) as exc:
             # RuntimeError: journal backend unavailable. ValueError: the
-            # cursor is unknown to the journal (rotated) — resume at head
+            # cursor is unknown to the journal (rotated), resume at head
             # rather than silently missing events.
             logger.warning("notify: journal read failed (%s); resuming at head",
                            exc)
@@ -213,7 +211,7 @@ class NotificationDispatcher:
             self._initialized = True
             self._save_cursor()
             return 0
-        except Exception:  # noqa: BLE001 — never break the loop on reads
+        except Exception:  # noqa: BLE001, never break the loop on reads
             logger.exception("notify: unexpected journal read failure")
             return 0
 
@@ -225,7 +223,7 @@ class NotificationDispatcher:
                 continue
             try:
                 self.dispatch_event(event)
-            except Exception:  # noqa: BLE001 — dispatch_event isolates already
+            except Exception:  # noqa: BLE001, dispatch_event isolates already
                 logger.exception("notify: dispatch failed for %s", event_id)
             self._remember(event_id)
             if event_id:
@@ -255,7 +253,7 @@ class NotificationDispatcher:
         while not self._stop:
             try:
                 self.run_once()
-            except Exception:  # noqa: BLE001 — the loop must not die
+            except Exception:  # noqa: BLE001, the loop must not die
                 logger.exception("notify: loop iteration failed; continuing")
             time.sleep(self.poll_interval_s)
 
@@ -305,7 +303,7 @@ def run_dispatcher(dispatcher: Optional[NotificationDispatcher] = None) -> int:
     """Foreground dispatcher loop.
 
     Launched by ``python3 -m agent.notifications.dispatcher`` or
-    ``scripts/forex notify --run`` — the entry point a supervisor /
+    ``scripts/forex notify --run``, the entry point a supervisor /
     systemd unit execs. Returns 0 on clean stop.
     """
     logging.basicConfig(level=logging.INFO,

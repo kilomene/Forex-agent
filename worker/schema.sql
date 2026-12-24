@@ -3,7 +3,7 @@
 -- This file is the CANONICAL FULL SCHEMA for FRESH deploys:
 --   wrangler d1 execute forex-signals-db --file=./schema.sql
 --
--- For EXISTING databases, never re-run destructive statements — apply
+-- For EXISTING databases, never re-run destructive statements, apply
 -- ./migrations/*.sql in numeric order instead (append-only, additive).
 -- schema.sql and the migrations together describe the same final schema;
 -- migrations exist so existing D1 data always survives a Worker update.
@@ -30,9 +30,9 @@ CREATE TABLE IF NOT EXISTS signals (
   ai_confidence INTEGER,               -- 0-100, may be NULL
   ai_risk_notes TEXT,                  -- concerns from the agent AND/OR the subsystem's deterministic correlation check
   ai_tool_calls TEXT,                  -- JSON array of {tool, input} (NULL when unused)
-  ai_decision TEXT,                    -- 'enter' | 'skip' | NULL — the external agent's own verdict
+  ai_decision TEXT,                    -- 'enter' | 'skip' | NULL, the external agent's own verdict
 
-  -- Real cost data — see forex-bot-bridge/cost_tracking.py and
+  -- Real cost data, see forex-bot-bridge/cost_tracking.py and
   -- worker_client.py. spread_at_entry/lot_size come from the actual
   -- order execution result; commission/swap come from MT5's real deal
   -- history at close time, not an estimate.
@@ -44,18 +44,17 @@ CREATE TABLE IF NOT EXISTS signals (
   -- Persisted for the app to actually consume later, not just for the
   -- agent's same-request tool calls. Previously these were forwarded by
   -- the bridge but never stored, which meant the app's candlestick chart
-  -- silently never had real data by the time a GET request reached it —
-  -- fixed here rather than left quietly broken.
+  -- silently never had real data by the time a GET request reached it, -- fixed here rather than left quietly broken.
   recent_candles TEXT,                 -- JSON array of {time,open,high,low,close}
-  smc_summary TEXT,                    -- JSON — see smc_analysis.py's analyze() output shape
-  symbol_specs TEXT,                   -- JSON {tick_value,tick_size,contract_size,digits} — real broker data, see mt5_client.get_symbol_trade_specs
+  smc_summary TEXT,                    -- JSON, see smc_analysis.py's analyze() output shape
+  symbol_specs TEXT,                   -- JSON {tick_value,tick_size,contract_size,digits}, real broker data, see mt5_client.get_symbol_trade_specs
 
   -- status lifecycle:
   -- pending -> approved -> executed -> closed
   --         -> rejected_by_user
   --         -> skipped_by_agent        (legacy: old autonomous Worker auto-flow; no longer produced)
   --         (approved) -> rejected_by_risk   (bridge's risk layer rejected it after approval)
-  --         (approved|pending) -> failed     (bridge reported an MT5 order_send failure — see POST /signals/:id/failed)
+  --         (approved|pending) -> failed     (bridge reported an MT5 order_send failure, see POST /signals/:id/failed)
   --
   -- NOTE (migration): the Worker no longer auto-approves anything. A
   -- signal stays 'pending' until the subsystem's signal monitor or a
@@ -88,10 +87,10 @@ CREATE TABLE IF NOT EXISTS device_tokens (
 );
 
 -- Simple key-value settings store. Currently used for:
---   trading_mode: 'manual' | 'autonomous'  (default 'manual' — see db.js)
+--   trading_mode: 'manual' | 'autonomous'  (default 'manual', see db.js)
 --   kill_switch_engaged, kill_switch_close_all_requested_at
 -- Legacy rows (custom_ai_url, custom_ai_api_key) from the old Worker may
--- still exist on upgraded databases — they are ignored and harmless.
+-- still exist on upgraded databases, they are ignored and harmless.
 -- Defaults to manual if no row exists, so a fresh deploy never
 -- silently starts trading without approval.
 CREATE TABLE IF NOT EXISTS settings (
@@ -101,7 +100,7 @@ CREATE TABLE IF NOT EXISTS settings (
 );
 
 -- Real performance snapshots reported by performance_review.py, computed
--- from MT5's actual deal history — ground truth, not our own approximation.
+-- from MT5's actual deal history, ground truth, not our own approximation.
 CREATE TABLE IF NOT EXISTS performance_snapshots (
   id TEXT PRIMARY KEY,
   period_start TEXT NOT NULL,
@@ -119,7 +118,7 @@ CREATE TABLE IF NOT EXISTS performance_snapshots (
   largest_loss REAL,
   by_symbol TEXT,                      -- JSON blob
   -- Real costs, summed from MT5's actual deal history across the same
-  -- window — total_profit above is price-movement P/L only; net_profit
+  -- window, total_profit above is price-movement P/L only; net_profit
   -- is what actually happened to the account balance.
   total_commission REAL,
   total_swap REAL,
@@ -151,10 +150,10 @@ CREATE TABLE IF NOT EXISTS reflections (
 CREATE INDEX IF NOT EXISTS idx_reflections_symbol ON reflections(symbol);
 CREATE INDEX IF NOT EXISTS idx_reflections_created_at ON reflections(created_at);
 
--- Chart data for the app's Charts tab — genuinely independent of the
+-- Chart data for the app's Charts tab, genuinely independent of the
 -- signal pipeline, unlike signals.recent_candles (which exists only as
 -- evidence for one specific trade decision). Refreshed on a schedule by
--- chart_data_loop in main.py, NOT live/streaming — updated_at is exposed
+-- chart_data_loop in main.py, NOT live/streaming, updated_at is exposed
 -- to the app precisely so it can show real staleness rather than imply
 -- real-time data it doesn't have.
 CREATE TABLE IF NOT EXISTS chart_data (
@@ -171,7 +170,7 @@ CREATE TABLE IF NOT EXISTS chart_data (
 
 -- API clients: per-client credentials (replaces the old single shared
 -- WORKER_API_KEY bearer secret). Secrets are stored as SHA-256 hex
--- digests only — never raw secrets. See docs/SECURITY.md and
+-- digests only, never raw secrets. See docs/SECURITY.md and
 -- scripts/provision-client.mjs.
 CREATE TABLE IF NOT EXISTS api_clients (
   id TEXT PRIMARY KEY,                 -- uuid, generated by the provision script

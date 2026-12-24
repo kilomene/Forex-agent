@@ -2,16 +2,16 @@
 Chart structure analysis: turns a list of candles into the structured
 information a discretionary SMC (Smart Money Concepts) trader would read
 off a chart by eye. Every function here is a real, deterministic algorithm
-against a stated definition — SMC terminology varies somewhat between
+against a stated definition, SMC terminology varies somewhat between
 traders, so the exact definition used is documented on each function
 rather than assumed to be "the" definition.
 
 Operates on any candle-like object with .time/.open/.high/.low/.close
 attributes (duck-typed deliberately, so this module has zero dependency
-on MetaTrader5 and is fully testable on any platform — see
+on MetaTrader5 and is fully testable on any platform, see
 test_smc_analysis.py, which runs without Windows or MT5).
 
-Session info is deliberately NOT duplicated here — that's already served
+Session info is deliberately NOT duplicated here, that's already served
 by the Worker's get_session_info tool (src/agent/knowledge.js), no need
 for two implementations of the same UTC-clock lookup.
 """
@@ -61,7 +61,7 @@ def analyze_market_structure(swings: List[SwingPoint]) -> dict:
       - Downtrend: mirror condition (lower highs, lower lows).
       - Ranging: neither condition holds.
       - Bullish structure break: most recent swing high's price is
-        exceeded by a later close — this is what SMC traders call a BOS
+        exceeded by a later close, this is what SMC traders call a BOS
         (break of structure) confirming upside continuation, or a CHoCH
         (change of character) if it follows a downtrend.
       - Bearish structure break: mirror condition on swing lows.
@@ -92,7 +92,7 @@ def detect_structure_breaks(candles: List, swings: List[SwingPoint]) -> List[dic
     """
     Finds points where a candle's close breaks beyond the most recent
     prior swing high (bullish break) or swing low (bearish break) at that
-    point in time — walks forward chronologically so each break only
+    point in time, walks forward chronologically so each break only
     "knows about" swings that existed before it (no lookahead).
     """
     breaks = []
@@ -120,7 +120,7 @@ def detect_trend_lines(swings: List[SwingPoint]) -> dict:
     Simple two-point trend lines: connects the last two swing highs for a
     resistance line and the last two swing lows for a support line, and
     reports the slope. This is a straightforward linear connection, not a
-    fitted regression across all points — good enough as a directional
+    fitted regression across all points, good enough as a directional
     reference, not a precision tool.
     """
     highs = [s for s in swings if s.kind == "high"]
@@ -141,7 +141,7 @@ def detect_trend_lines(swings: List[SwingPoint]) -> dict:
 def detect_support_resistance_zones(swings: List[SwingPoint], tolerance_pct: float = 0.1) -> List[dict]:
     """
     Clusters swing highs/lows that occurred at similar price levels into
-    zones — a level touched multiple times is a stronger S/R zone than one
+    zones, a level touched multiple times is a stronger S/R zone than one
     touched once. tolerance_pct is how close (as % of price) two swings
     need to be to count as "the same level".
     """
@@ -172,7 +172,7 @@ def _zone_from_cluster(cluster: List[SwingPoint], kind: str) -> dict:
 
 def detect_liquidity_zones(swings: List[SwingPoint], tolerance_pct: float = 0.05) -> dict:
     """
-    Equal highs / equal lows — a well-known SMC concept: when price makes
+    Equal highs / equal lows, a well-known SMC concept: when price makes
     two or more highs at nearly the same level, retail stop-losses tend to
     cluster just above that level (buy-side liquidity), and the mirror for
     equal lows (sell-side liquidity below). Tighter tolerance than general
@@ -244,7 +244,7 @@ def detect_order_blocks(candles: List, structure_breaks: List[dict]) -> List[dic
 def analyze(candles: List, swing_left: int = 2, swing_right: int = 2) -> dict:
     """
     Runs the full analysis pipeline and returns a compact summary safe to
-    send over the wire — only the most recent/relevant items from each
+    send over the wire, only the most recent/relevant items from each
     category, not the full history, so the payload stays small regardless
     of how many candles were analyzed.
     """

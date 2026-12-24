@@ -7,7 +7,7 @@ the memory.js story: the Worker kept trade history in D1 (cloud); the
 subsystem keeps its own retrievable experience locally.
 
 What this is NOT: learning in any deep sense. Like the original reflect.js,
-this is retrieval-augmented experience — future agent reasoning can be
+this is retrieval-augmented experience, future agent reasoning can be
 handed past reflections ("you took a similar EURUSD long against a bearish
 order block and it lost"). Probabilistic, bounded value, honestly framed.
 
@@ -15,7 +15,7 @@ RISK BOUNDARY (non-negotiable): experience and reflections are ADVISORY
 data for the external agent. They can never change risk parameters, engage
 or disengage the kill switch, or bypass any deterministic control in
 core/risk or core/execution. Those layers read only their own config and
-the local risk-state store — never the journal.
+the local risk-state store, never the journal.
 """
 
 from storage import Store

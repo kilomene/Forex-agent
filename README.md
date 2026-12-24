@@ -6,7 +6,7 @@
 ![platform](https://img.shields.io/badge/platform-linux-lightgrey)
 ![license](https://img.shields.io/badge/license-TBD-lightgrey)
 
-An **agent-native forex trading subsystem**: deterministic market analysis, signal detection, and a dry-run-by-default execution gateway that your AI agent can install, operate, and monitor — over MCP, a CLI, a local HTTP API, and Telegram.
+An **agent-native forex trading subsystem**: deterministic market analysis, signal detection, and a dry-run-by-default execution gateway that your AI agent can install, operate, and monitor, over MCP, a CLI, a local HTTP API, and Telegram.
 
 > ⚠️ **Demo / research software.** This project trades on demo accounts and is built for research and automation experiments. It is not financial advice. Never point it at real funds unless you fully understand the risk engine and have validated every gate yourself.
 
@@ -18,33 +18,33 @@ Copy-paste this to your agent:
 
 ```
 Install the Forex agent from https://github.com/kilomene/Forex-agent
-end to end: install everything on your own — the core subsystem,
+end to end: install everything on your own, the core subsystem,
 Wine, the MT5 terminal, the expert advisors, and the bridge
-daemons — launch it all, verify it's healthy, and leave trading
+daemons, launch it all, verify it's healthy, and leave trading
 in dry-run mode. When everything is running, ask me for the
 configuration you need (credentials and risk settings).
 ```
 
 ### What your agent installs and launches on its own
 
-1. **Core subsystem** — clones the repo and runs `./installer/install.sh --agent --non-interactive`: verifies Python ≥ 3.12, creates the agent home (`~/.forex-agent`), smoke-tests the manifest, MCP server, and CLI. The installer is **idempotent** — safe to re-run; it repairs instead of duplicating and never overwrites your secrets file.
-2. **Wine** — installs the Windows compatibility layer (system package, falling back to the local apt cache), so the MT5 terminal can run on Linux.
-3. **MT5 terminal** — downloads the official MetaQuotes installer and installs it headlessly, then wires the egress proxy into the Wine registry and builds the network shim (`ops/mt5-bridge/mt5_redir.c`) so the terminal can reach the broker.
-4. **Expert advisors** — compiles `NovaSignals.mq5` (observation-only signal feed) and `NovaTrader.mq5` (trade execution) and attaches them to their charts.
-5. **Bridge daemons** — launches the signal bridge (Telegram alerts), the trade executor (risk-gated execution + full journaling), and the daemon supervisor.
-6. **Self-healing watchdogs** — starts `watch_mt5.py`, which detects a wiped Wine install or dead terminal and reinstalls/relaunches automatically (about 5 minutes recovery), plus 15-minute trade-data backups with close reconciliation.
-7. **Verification** — probes the real state (feed freshness, daemon liveness, broker status, kill-switch state) and reports a machine-readable status (`installed`, `configured`, `operational`, `needs_credentials`, …).
+1. **Core subsystem**, clones the repo and runs `./installer/install.sh --agent --non-interactive`: verifies Python ≥ 3.12, creates the agent home (`~/.forex-agent`), smoke-tests the manifest, MCP server, and CLI. The installer is **idempotent**, safe to re-run; it repairs instead of duplicating and never overwrites your secrets file.
+2. **Wine**, installs the Windows compatibility layer (system package, falling back to the local apt cache), so the MT5 terminal can run on Linux.
+3. **MT5 terminal**, downloads the official MetaQuotes installer and installs it headlessly, then wires the egress proxy into the Wine registry and builds the network shim (`ops/mt5-bridge/mt5_redir.c`) so the terminal can reach the broker.
+4. **Expert advisors**, compiles `NovaSignals.mq5` (observation-only signal feed) and `NovaTrader.mq5` (trade execution) and attaches them to their charts.
+5. **Bridge daemons**, launches the signal bridge (Telegram alerts), the trade executor (risk-gated execution + full journaling), and the daemon supervisor.
+6. **Self-healing watchdogs**, starts `watch_mt5.py`, which detects a wiped Wine install or dead terminal and reinstalls/relaunches automatically (about 5 minutes recovery), plus 15-minute trade-data backups with close reconciliation.
+7. **Verification**, probes the real state (feed freshness, daemon liveness, broker status, kill-switch state) and reports a machine-readable status (`installed`, `configured`, `operational`, `needs_credentials`, …).
 
 ### Then it asks you for configuration
 
-Only the human-only bits need you — your agent will ask for:
+Only the human-only bits need you, your agent will ask for:
 
-- **MT5 demo credentials** — login, password, server (demo only; the executor refuses non-demo servers)
-- **Telegram** — bot token and chat ID, if you want signal/trade alerts
-- **Risk settings** — per-trade risk %, daily-loss limit, max concurrent positions (sensible defaults are already in place)
-- **Arming live trading** — everything starts in **dry-run / observation mode**; nothing trades until you explicitly say so
+- **MT5 demo credentials**, login, password, server (demo only; the executor refuses non-demo servers)
+- **Telegram**, bot token and chat ID, if you want signal/trade alerts
+- **Risk settings**, per-trade risk %, daily-loss limit, max concurrent positions (sensible defaults are already in place)
+- **Arming live trading**, everything starts in **dry-run / observation mode**; nothing trades until you explicitly say so
 
-Secrets go to the environment / `secrets.env` (mode `0600`) — never into the repo, logs, or chat.
+Secrets go to the environment / `secrets.env` (mode `0600`), never into the repo, logs, or chat.
 
 ![Install flow](docs/img/install-flow.svg)
 
@@ -58,13 +58,13 @@ Market data → Indicators → Signals → Risk gates → Execution gateway → 
             Telegram alerts                                Trade journal
 ```
 
-- **Signal engine** — deterministic technical analysis (RSI, ATR, SMC concepts, multi-timeframe strategies) across a configurable symbol watchlist. No black boxes: every signal carries its inputs.
-- **Risk engine** — equity-based daily-loss limit, per-trade risk %, volume step clamping, max concurrent positions, spread guard, per-symbol and correlation blocking, kill switch. The kill switch sits *below* the agent layer — no prompt can trade through it.
-- **Execution gateway** — dry-run by default. Live orders require explicit opt-in, a passing broker probe, and a clear kill switch. Every order is broker-confirmed and idempotent.
-- **Agent interfaces** — MCP server (stdio), CLI (`scripts/forex`), loopback-only local HTTP API with an SSE event channel, and an agent notification bridge (Telegram included).
-- **Daemons** — market, signal, position, and health monitors with a supervisor and optional systemd units.
-- **Cloud layer** (`worker/`) — a Cloudflare Worker (`forex-control-plane`) with D1 storage for syncing state off-host.
-- **Live ops bridge** (`ops/mt5-bridge/`) — the battle-tested MT5 deployment scripts: signal bridge to Telegram, trade executor, self-healing MT5/daemon watchdogs, and 15-minute trade-data backups with close reconciliation.
+- **Signal engine**, deterministic technical analysis (RSI, ATR, SMC concepts, multi-timeframe strategies) across a configurable symbol watchlist. No black boxes: every signal carries its inputs.
+- **Risk engine**, equity-based daily-loss limit, per-trade risk %, volume step clamping, max concurrent positions, spread guard, per-symbol and correlation blocking, kill switch. The kill switch sits *below* the agent layer, no prompt can trade through it.
+- **Execution gateway**, dry-run by default. Live orders require explicit opt-in, a passing broker probe, and a clear kill switch. Every order is broker-confirmed and idempotent.
+- **Agent interfaces**, MCP server (stdio), CLI (`scripts/forex`), loopback-only local HTTP API with an SSE event channel, and an agent notification bridge (Telegram included).
+- **Daemons**, market, signal, position, and health monitors with a supervisor and optional systemd units.
+- **Cloud layer** (`worker/`), a Cloudflare Worker (`forex-control-plane`) with D1 storage for syncing state off-host.
+- **Live ops bridge** (`ops/mt5-bridge/`), the battle-tested MT5 deployment scripts: signal bridge to Telegram, trade executor, self-healing MT5/daemon watchdogs, and 15-minute trade-data backups with close reconciliation.
 
 ![Architecture](docs/img/architecture.svg)
 
@@ -96,9 +96,9 @@ Start with the docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [INSTALL](docs/INST
 
 ## Requirements
 
-- **Linux** (first-class), **Python 3.12+** — stdlib only, no pip dependencies for the core.
-- **Node 18+** — only if you want to run the Worker contract tests or deploy the Worker.
-- **MT5 terminal** — only for live/demo broker connectivity (see [Live trading](#-live-trading-mt5-bridge)). Analysis mode works with no broker at all.
+- **Linux** (first-class), **Python 3.12+**, stdlib only, no pip dependencies for the core.
+- **Node 18+**, only if you want to run the Worker contract tests or deploy the Worker.
+- **MT5 terminal**, only for live/demo broker connectivity (see [Live trading](#-live-trading-mt5-bridge)). Analysis mode works with no broker at all.
 
 ---
 
@@ -144,7 +144,7 @@ All runtime state lives under `$FOREX_AGENT_HOME` (default `~/.forex-agent`):
 | `log/` | Daemon logs |
 | `install-result.json` | Machine-readable install status |
 
-Secrets (`MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER`, `MT5_GATEWAY_URL`, `MT5_GATEWAY_TOKEN`, `WORKER_API_KEY`) come from the **environment** or an interactive prompt — never from the repo, never printed. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) and [docs/SECURITY.md](docs/SECURITY.md).
+Secrets (`MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER`, `MT5_GATEWAY_URL`, `MT5_GATEWAY_TOKEN`, `WORKER_API_KEY`) come from the **environment** or an interactive prompt, never from the repo, never printed. See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) and [docs/SECURITY.md](docs/SECURITY.md).
 
 ---
 
@@ -164,7 +164,7 @@ Secrets (`MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER`, `MT5_GATEWAY_URL`, `MT5_GATE
 
 **Local API + SSE:** `scripts/local_api.py` serves a loopback-only HTTP API; the SSE channel streams agent events with IDs, severities, and reconnect/resume replay.
 
-**Machine contract:** `agent/capabilities.json` is the machine-readable capability manifest — point your agent at it.
+**Machine contract:** `agent/capabilities.json` is the machine-readable capability manifest, point your agent at it.
 
 ---
 
@@ -186,11 +186,11 @@ Setup walkthrough: [docs/TELEGRAM_SETUP.md](docs/TELEGRAM_SETUP.md). Trade opens
 
 `ops/mt5-bridge/` contains the deployment scripts currently running the live demo experiment:
 
-- `signal_generator.py` / `signal_bridge.py` — detect signals, relay to Telegram
-- `trade_executor.py` — risk-gated execution with full journaling (`signal.received → trade.decision → command.sent → trade.opened → trade.closed`)
-- `watch_mt5.py` — self-healing watchdog: reinstalls Wine and relaunches MT5 after host restarts (~5 min automatic recovery)
-- `backup_trading.py` — snapshots all trading state every 15 minutes and reconciles missing close events
-- `NovaTrader.mq5` / `NovaSignals.mq5` — the MetaTrader 5 expert advisors
+- `signal_generator.py` / `signal_bridge.py`, detect signals, relay to Telegram
+- `trade_executor.py`, risk-gated execution with full journaling (`signal.received → trade.decision → command.sent → trade.opened → trade.closed`)
+- `watch_mt5.py`, self-healing watchdog: reinstalls Wine and relaunches MT5 after host restarts (~5 min automatic recovery)
+- `backup_trading.py`, snapshots all trading state every 15 minutes and reconciles missing close events
+- `NovaTrader.mq5` / `NovaSignals.mq5`, the MetaTrader 5 expert advisors
 
 See [ops/mt5-bridge/README.md](ops/mt5-bridge/README.md) and [ops/mt5-bridge/TRADER_README.md](ops/mt5-bridge/TRADER_README.md). Live trading stays **opt-in**: dry-run default, demo-server guard, and the kill switch are all enforced below the agent layer.
 
@@ -202,7 +202,7 @@ The Cloudflare Worker in `worker/` exposes the control-plane API backed by D1. T
 
 1. Create a D1 database and put its ID in `worker/wrangler.toml` (replacing the placeholder).
 2. Add a `CLOUDFLARE_API_TOKEN` secret in the repo's **Settings → Secrets**.
-3. Push a change under `worker/**` (or run the workflow manually) — `.github/workflows/deploy-worker.yml` runs the contract tests, then `wrangler deploy`.
+3. Push a change under `worker/**` (or run the workflow manually), `.github/workflows/deploy-worker.yml` runs the contract tests, then `wrangler deploy`.
 
 Contract: [worker/CONTRACT.md](worker/CONTRACT.md).
 
@@ -214,7 +214,7 @@ Contract: [worker/CONTRACT.md](worker/CONTRACT.md).
 - **Kill switch below the agent.** `run/trading_enabled = "0"` halts execution regardless of what any agent requests.
 - **Broker-confirmed execution.** Fills are only recorded when the broker confirms them; reconciliation catches anything else.
 - **Secrets are environment-only.** They never enter the repo, logs, or chat.
-- **Full journaling.** Every signal, decision, rejection, fill, and close is timestamped and persisted — nothing trades silently.
+- **Full journaling.** Every signal, decision, rejection, fill, and close is timestamped and persisted, nothing trades silently.
 
 Read [docs/SECURITY.md](docs/SECURITY.md) and the [2026-09-21 security review](docs/SECURITY_REVIEW_2026-09-21.md) before going further.
 
@@ -222,8 +222,8 @@ Read [docs/SECURITY.md](docs/SECURITY.md) and the [2026-09-21 security review](d
 
 ## Contributing
 
-Issues and pull requests are welcome. CI must stay green: run the test commands above before pushing. Do not commit secrets, tokens, `run/` state, logs, backups, or compiled binaries — see `.gitignore`.
+Issues and pull requests are welcome. CI must stay green: run the test commands above before pushing. Do not commit secrets, tokens, `run/` state, logs, backups, or compiled binaries, see `.gitignore`.
 
 ## License
 
-No license file is committed yet — add a `LICENSE` to set the terms (e.g. MIT, Apache-2.0). Demo/research software; not financial advice.
+No license file is committed yet, add a `LICENSE` to set the terms (e.g. MIT, Apache-2.0). Demo/research software; not financial advice.

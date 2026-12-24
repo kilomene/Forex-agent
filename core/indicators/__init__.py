@@ -1,6 +1,6 @@
 """
 Real technical indicator implementations operating on plain lists of floats.
-No TA library dependency — these are the standard formulas, hand-verified,
+No TA library dependency, these are the standard formulas, hand-verified,
 so you know exactly what's driving a signal.
 
 All functions take OHLC data as lists (oldest -> newest) and return

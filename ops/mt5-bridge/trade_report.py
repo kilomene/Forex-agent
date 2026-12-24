@@ -81,7 +81,7 @@ DEFAULT_OUT = "/home/hatch/workspace/mt5/evidence-docs/docs/trades"
 
 SERVER_TZ_NOTE = "MT5 server time (UTC+3)"
 
-SCHEMATIC_LABEL = "schematic \u2014 reconstructed from signal parameters"
+SCHEMATIC_LABEL = "schematic,  reconstructed from signal parameters"
 
 
 # ---------------------------------------------------------------- loading
@@ -405,12 +405,12 @@ def classify_outcome(tr):
 
 
 STATUS_TEXT = {
-    "confirmed_profit": "CLOSED \u2014 PROFIT (broker-confirmed)",
-    "confirmed_loss": "CLOSED \u2014 LOSS (broker-confirmed)",
-    "confirmed_breakeven": "CLOSED \u2014 BREAKEVEN (broker-confirmed)",
-    "provisional": "CLOSED \u2014 PROVISIONAL ESTIMATE (unconfirmed)",
-    "open": "OPEN \u2014 per latest positions snapshot",
-    "unknown": "OUTCOME UNKNOWN \u2014 under reconciliation",
+    "confirmed_profit": "CLOSED,  PROFIT (broker-confirmed)",
+    "confirmed_loss": "CLOSED,  LOSS (broker-confirmed)",
+    "confirmed_breakeven": "CLOSED,  BREAKEVEN (broker-confirmed)",
+    "provisional": "CLOSED,  PROVISIONAL ESTIMATE (unconfirmed)",
+    "open": "OPEN,  per latest positions snapshot",
+    "unknown": "OUTCOME UNKNOWN,  under reconciliation",
 }
 
 INDEX_STATUS = {
@@ -423,9 +423,9 @@ INDEX_STATUS = {
 }
 
 WHY_HEADING = {
-    "confirmed_profit": "## Why profit \u2014 broker-confirmed",
-    "confirmed_loss": "## Why loss \u2014 broker-confirmed",
-    "confirmed_breakeven": "## Why breakeven \u2014 broker-confirmed",
+    "confirmed_profit": "## Why profit,  broker-confirmed",
+    "confirmed_loss": "## Why loss,  broker-confirmed",
+    "confirmed_breakeven": "## Why breakeven,  broker-confirmed",
     "provisional": "## Why this is only a provisional estimate",
     "open": "## Why this is still open",
     "unknown": "## Why this is unresolved",
@@ -443,8 +443,8 @@ def exit_reason_text(close):
         "kill-switch": "kill-switch close",
     }.get(r, r or "unknown")
     if confirmation_of(close) == "broker":
-        return base + " \u2014 broker-confirmed"
-    return base + " \u2014 provisional (unconfirmed)"
+        return base + ",  broker-confirmed"
+    return base + ",  provisional (unconfirmed)"
 
 
 def pnl_line(tr, cls):
@@ -453,7 +453,7 @@ def pnl_line(tr, cls):
     if cls.startswith("confirmed"):
         return f"{fmt_money(p)} (broker-confirmed net)"
     if cls == "provisional":
-        return (f"{fmt_money(p)} (provisional estimate \u2014 excludes "
+        return (f"{fmt_money(p)} (provisional estimate,  excludes "
                 f"commission/swap; NOT broker-confirmed)")
     return "unknown"
 
@@ -698,7 +698,7 @@ def draw_schematic(tr, path):
 
     pnl = close_net(c) if c else None
     title = (f"{sym} {tr['timeframe']} {direction} -- ticket {tr['ticket']}\n"
-             f"SCHEMATIC \u2014 reconstructed from signal parameters "
+             f"SCHEMATIC,  reconstructed from signal parameters "
              f"(not real market candles)")
     if cls == "confirmed_profit":
         title += f"   |   PROFIT {fmt_money(pnl)} (broker-confirmed)"

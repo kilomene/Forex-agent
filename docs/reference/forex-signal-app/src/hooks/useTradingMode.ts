@@ -27,7 +27,7 @@ export function useTradingMode() {
   const updateMode = useCallback(async (newMode: TradingMode) => {
     setUpdating(true);
     const previous = mode;
-    setModeState(newMode); // optimistic — autonomous trading is the kind of
+    setModeState(newMode); // optimistic, autonomous trading is the kind of
     // setting where instant UI feedback matters, but we roll back on failure
     try {
       await setTradingMode(newMode);

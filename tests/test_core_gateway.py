@@ -211,7 +211,7 @@ def test_symbol_whitelist_rejected(monkeypatch):
 
 
 def test_stale_tick_blocks_as_market_closed(monkeypatch):
-    broker = FakeBroker(tick_age_seconds=3600)  # stale — market closed
+    broker = FakeBroker(tick_age_seconds=3600)  # stale, market closed
     gw, broker, store, ks = _gateway(monkeypatch, broker=broker, live=True)
     d = gw.request_trade(_req())
     assert d.approved is False
@@ -227,7 +227,7 @@ def test_broker_rejection_becomes_structured_reject(monkeypatch):
     d = gw.request_trade(_req())
     assert d.approved is False
     assert d.reason_code == "INVALID_ORDER"
-    # signal NOT marked executed — a retry with a new key may proceed
+    # signal NOT marked executed, a retry with a new key may proceed
     assert "sig-1" not in gw._executed_signal_ids
 
 

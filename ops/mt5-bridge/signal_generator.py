@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Nova Python Signal Generator — live version.
+Nova Python Signal Generator, live version.
 
 Fetches M15 forex candles from Yahoo Finance (free, no key), computes
 EMA20/50, RSI14, ATR14 (mirroring NovaSignals.mq5), detects closed-candle

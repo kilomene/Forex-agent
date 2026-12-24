@@ -1,5 +1,5 @@
 """
-Phase 2 — MT5/Linux transport tests.
+Phase 2, MT5/Linux transport tests.
 
 Covers: honest BROKER_UNAVAILABLE when no MT5 runtime exists (no fake
 data anywhere); remote gateway unreachable; structured broker_status()
@@ -180,7 +180,7 @@ def test_mt5_unavailable_is_honest(monkeypatch):
         with pytest.raises(BrokerError) as exc_info:
             op()
         assert exc_info.value.code == BROKER_UNAVAILABLE
-        # The message must explain WHY — never a bare failure.
+        # The message must explain WHY, never a bare failure.
         assert "RUNTIME.md" in exc_info.value.message
 
     st = adapter.broker_status()["broker"]

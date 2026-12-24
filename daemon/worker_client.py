@@ -37,7 +37,7 @@ WORKER_UNAVAILABLE = "WORKER_UNAVAILABLE"
 
 class WorkerUnavailable(Exception):
     """The Worker could not be reached OR its response failed contract
-    validation. Local safety is unaffected — log and continue."""
+    validation. Local safety is unaffected, log and continue."""
 
     def __init__(self, operation: str, reason: str):
         super().__init__("%s: %s" % (operation, reason))
@@ -133,7 +133,7 @@ class WorkerClient:
         """Report a detected signal to the cloud ledger. The Worker
         requires symbol/timeframe/direction/entry_price/stop_loss/
         take_profit/candle_time; signals missing those are skipped
-        (returned, not raised) — the local event log stays authoritative."""
+        (returned, not raised), the local event log stays authoritative."""
         required = ("symbol", "timeframe", "direction", "entry_price",
                     "stop_loss", "take_profit", "candle_time")
         missing = [f for f in required if signal.get(f) is None]
@@ -156,8 +156,7 @@ class WorkerClient:
         real Worker endpoint are sent; the rest are counted, never failed.
 
         Returns {"sent": n, "skipped": m}. Raises WorkerUnavailable only
-        when a sendable event could not be delivered after retries —
-        the caller must then dead-letter the batch locally.
+        when a sendable event could not be delivered after retries, the caller must then dead-letter the batch locally.
         """
         sent, skipped = 0, 0
         for event in events:
@@ -182,7 +181,7 @@ class WorkerClient:
                     skipped += 1  # no cloud endpoint for this event type
             except WorkerUnavailable:
                 raise  # caller dead-letters the whole batch
-            except Exception as exc:  # noqa: BLE001 — defensive: never leak
+            except Exception as exc:  # noqa: BLE001, defensive: never leak
                 logger.exception("unexpected sync error for %s", name)
                 raise WorkerUnavailable("sync_events",
                                         "unexpected: %s" % exc) from exc

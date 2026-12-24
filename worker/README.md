@@ -1,6 +1,6 @@
-# forex-agent Worker — cloud/sync layer
+# forex-agent Worker, cloud/sync layer
 
-Cloudflare Worker (ESM JavaScript, **zero npm runtime deps** — fetch,
+Cloudflare Worker (ESM JavaScript, **zero npm runtime deps**, fetch,
 crypto/Web Crypto only). This is the cloud half of the system: a
 persistent ledger and sync point. It contains **no AI reasoning, no LLM
 calls, and no trading decisions**.
@@ -45,7 +45,7 @@ worker/
 ## Deploy checklist
 
 1. **Set the database id.** `wrangler.toml` ships with
-   `database_id = "REPLACE_WITH_REAL_DATABASE_ID"` — a DEPLOY-TIME
+   `database_id = "REPLACE_WITH_REAL_DATABASE_ID"`, a DEPLOY-TIME
    placeholder, clearly marked. Create the DB
    (`wrangler d1 create forex-signals-db`) and paste the real id.
    The Worker cannot serve requests without it.
@@ -56,8 +56,8 @@ worker/
    `wrangler secret put FCM_SERVICE_ACCOUNT_JSON`,
    `wrangler secret put FCM_PROJECT_ID`.
    Do NOT set the old `WORKER_API_KEY` / `ANTHROPIC_API_KEY` /
-   `OPENROUTER_*` / `CUSTOM_AI_*` — the Worker no longer reads them.
-4. **Provision API clients** — at least one (e.g. `bridge`) before any
+   `OPENROUTER_*` / `CUSTOM_AI_*`, the Worker no longer reads them.
+4. **Provision API clients**, at least one (e.g. `bridge`) before any
    client can connect:
    ```bash
    node scripts/provision-client.mjs bridge "Windows MT5 bridge"
@@ -66,7 +66,7 @@ worker/
    Hand the printed secret to the client operator once; store it in the
    client's secret store. Rotation/revocation: `docs/SECURITY.md`.
 5. **(Recommended)** Add a Cloudflare dashboard rate-limiting rule on the
-   Worker route for a hard global cap — the in-code limiter
+   Worker route for a hard global cap, the in-code limiter
    (`src/ratelimit.js`) is per-isolate and best-effort.
 6. `wrangler deploy`.
 
@@ -79,7 +79,7 @@ node --check src/index.js                # syntax check any src file you touch
 
 ## Key behavior notes
 
-- `POST /signals` stores the signal as `pending` and pushes — nothing
+- `POST /signals` stores the signal as `pending` and pushes, nothing
   else. There is no auto-approve; approval comes from the subsystem's
   signal monitor or a human via `POST /signals/:id/approve`.
 - `POST /signals/:id/failed` (new) lets the bridge report MT5

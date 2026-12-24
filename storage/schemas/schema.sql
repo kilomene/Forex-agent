@@ -69,7 +69,7 @@ CREATE INDEX IF NOT EXISTS idx_event_journal_ts ON event_journal(ts);
 -- Execution-gateway idempotency: every gateway request (request_trade,
 -- modify_position, close_position) carries a request_id (uuid). The first
 -- terminal decision/result is stored here; a repeated request_id returns
--- the ORIGINAL record — no double execution, no double modify, no double
+-- the ORIGINAL record, no double execution, no double modify, no double
 -- close. request_id is globally unique (PRIMARY KEY); operation records
 -- which gateway op produced the decision. decision_json is the
 -- JSON-serialized GatewayDecision (request_trade) or result dict

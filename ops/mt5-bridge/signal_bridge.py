@@ -18,7 +18,7 @@ Env:
 Auth: sending goes through ~/workspace/skills/telegram-bot/bin/tg.py,
 which authenticates with the stored custom.telegram-bot credential via
 the authd surrogate flow. No bot token lives in this process's env,
-files, or logs — notifications survive reboots via the vault credential.
+files, or logs, notifications survive reboots via the vault credential.
 
 State: <bridge dir>/run/signal_bridge.state.json  (seen signal ids, file offset)
 """

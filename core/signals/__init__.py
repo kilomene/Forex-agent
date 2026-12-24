@@ -1,7 +1,7 @@
 """
 Signal dataclass, lifecycle, and dedup.
 
-A Signal is evidence of a strategy firing — it is NOT a trade. The path
+A Signal is evidence of a strategy firing, it is NOT a trade. The path
 to a trade is: Signal -> (agent/Worker approval) -> Execution Gateway ->
 BrokerAdapter. Nothing here touches a broker.
 """
@@ -76,7 +76,7 @@ class SignalDedup:
     signal on every scan loop iteration.
 
     Because strategies now evaluate only CLOSED candles, candle_time is
-    the last closed candle's time — stable, never a forming candle that
+    the last closed candle's time, stable, never a forming candle that
     could re-fire intra-candle (the original repaint vector).
     """
 

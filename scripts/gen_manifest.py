@@ -3,7 +3,7 @@
 
 The manifest is the capability contract for this subsystem: a static
 discovery document a host agent reads to decide how to use the forex
-agent — over MCP (stdio), the CLI, or the loopback-only local HTTP API.
+agent, over MCP (stdio), the CLI, or the loopback-only local HTTP API.
 Every command, path, and URL in it is real and executable in a real
 install; the generator is the source of truth.
 
@@ -143,9 +143,9 @@ def build_manifest() -> dict:
                 "sse_endpoint": API_BASE_URL + "/events",
                 "accept_header": "text/event-stream",
                 "params": {
-                    "resume_from": "<event_id> — replay every event journaled "
+                    "resume_from": "<event_id>, replay every event journaled "
                                   "after it (oldest first), then stream live",
-                    "ack": "<event_id> — cumulative acknowledgement "
+                    "ack": "<event_id>, cumulative acknowledgement "
                            "(this event and everything journaled at/before it)",
                 },
                 "resume_semantics": (
@@ -229,7 +229,7 @@ def build_manifest() -> dict:
             "manifest_path": "agent/capabilities.json",
             "note": (
                 "This manifest IS the registration. The host agent reads it "
-                "and wires whichever interface fits its runtime — MCP server "
+                "and wires whichever interface fits its runtime, MCP server "
                 "config, CLI wrapper, or local-API client. There are no "
                 "vendor-specific installer files and none are needed."
             ),
@@ -263,7 +263,7 @@ def main(argv) -> int:
         new = dict(manifest)
         new.pop("generated_at", None)
         if old != new:
-            print("capabilities.json is stale — run scripts/gen_manifest.py")
+            print("capabilities.json is stale, run scripts/gen_manifest.py")
             return 1
         print("capabilities.json is up to date")
         return 0

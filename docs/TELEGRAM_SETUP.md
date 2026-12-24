@@ -1,4 +1,4 @@
-# Telegram signal notifications — setup
+# Telegram signal notifications, setup
 
 Get every detected trade signal (and every critical alert) as a Telegram
 message, seconds after the subsystem sees it. Signal messages look like:
@@ -21,7 +21,7 @@ phone; step 3 is where the dispatcher runs.
 2. Send `/newbot`, pick a name (e.g. `Forex Signals`) and a username
    (must end in `bot`, e.g. `forex_signals_zenas_bot`).
 3. BotFather replies with a **bot token** like
-   `123456789:AAH...`. This token is a secret — treat it like a password.
+   `123456789:AAH...`. This token is a secret, treat it like a password.
 
 ## 2. Get your chat ID
 
@@ -29,7 +29,7 @@ phone; step 3 is where the dispatcher runs.
 2. In a browser, open:
    `https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates`
    (replace `<YOUR_TOKEN>` with the token from step 1).
-3. Find `"chat":{"id":123456789,...}` in the result — that number is
+3. Find `"chat":{"id":123456789,...}` in the result, that number is
    your **chat ID**.
 
 ## 3. Enable the channel
@@ -39,12 +39,12 @@ On the machine running the notification dispatcher:
 ```bash
 export NOTIFICATIONS_ENABLED=1
 export NOTIFY_CHANNEL_TELEGRAM=1
-export TELEGRAM_BOT_TOKEN='<your bot token>'   # secret — env only, never in files
+export TELEGRAM_BOT_TOKEN='<your bot token>'   # secret, env only, never in files
 export TELEGRAM_CHAT_ID='<your chat id>'
 ```
 
 Then start (or restart) the dispatcher as usual. Check health
-(secret-free — the token value is never shown):
+(secret-free, the token value is never shown):
 
 ```bash
 scripts/forex notify --status
@@ -73,7 +73,7 @@ isolated, logged without the token, and the agent channel keeps working.
 - The bot can only notify about signals the pipeline actually produces.
   The detector is the deterministic EMA/RSI `signal_monitor` daemon; it
   needs live market data (broker connected) to fire.
-- Notifications are **advisory**. The bot never places trades — it only
+- Notifications are **advisory**. The bot never places trades, it only
   tells you what the detector found. Execution stays behind the gateway,
   risk checks, and (for live trading) your approval.
 - To rotate the token: revoke it in @BotFather (`/revoke`), set the new

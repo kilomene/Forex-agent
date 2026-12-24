@@ -1,5 +1,5 @@
 """
-Ported from the original bridge's test_smc_analysis.py — verifies
+Ported from the original bridge's test_smc_analysis.py, verifies
 core/smc against synthetic candle sequences with KNOWN, hand-constructed
 patterns. No broker dependency; runs anywhere.
 """

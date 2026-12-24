@@ -28,7 +28,7 @@ import push_evidence as pe
 def _stub_dynamic_credentials(monkeypatch):
     """gh_api() lazy-imports the host-only dynamic_credentials helper
     (connector surrogate auth). Stub it so the network-path tests run
-    hermetically on any machine — including CI, where the helper does
+    hermetically on any machine, including CI, where the helper does
     not exist. The stub mirrors the real read_json_response contract
     (JSON-decode of the response body)."""
     import types

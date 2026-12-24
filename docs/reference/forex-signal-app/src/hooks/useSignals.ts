@@ -34,7 +34,7 @@ export function useSignals(status?: SignalStatus) {
   useEffect(() => {
     load();
 
-    // Poll while the app is in the foreground — push notifications cover
+    // Poll while the app is in the foreground, push notifications cover
     // the backgrounded case, this just keeps an open screen fresh.
     const interval = setInterval(() => {
       if (AppState.currentState === 'active') load();

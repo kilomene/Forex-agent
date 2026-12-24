@@ -1,11 +1,11 @@
 """
-Reconciliation — ported from the original bridge's reconciliation.py,
+Reconciliation, ported from the original bridge's reconciliation.py,
 now behind BrokerAdapter (no direct MetaTrader5).
 
 Closes a real gap: the cloud/sync layer only learns a position closed
 when the bot itself triggers the close (positions exit manager:
 trailing stop / breakeven / time exit). A position closed manually at
-the broker — directly, outside the bot — would otherwise never reach
+the broker, directly, outside the bot, would otherwise never reach
 the sync layer, silently degrading correlation-exposure checks,
 reflection generation, and the picture of what's still open.
 
@@ -15,7 +15,7 @@ This runs periodically, comparing the broker's real open positions
 daemon). Anything believed open but actually closed gets reconciled by
 looking up the real closing deal and reporting it through the same
 `on_close(signal_id, reason, price, costs)` callback the exit manager
-uses — which means downstream reflection now fires for EVERY close,
+uses, which means downstream reflection now fires for EVERY close,
 not just the ones the bot triggered itself.
 """
 
@@ -31,7 +31,7 @@ logger = logging.getLogger("reconciliation")
 
 
 def get_open_signal_ids(adapter: BrokerAdapter) -> Set[str]:
-    """Signal IDs currently open per the broker itself — ground truth."""
+    """Signal IDs currently open per the broker itself, ground truth."""
     try:
         positions = adapter.positions()
     except Exception:
@@ -100,12 +100,11 @@ def reconcile(
         closing_deal = find_closing_deal(adapter, signal_id,
                                          lookback_days=lookback_days)
         if closing_deal is None:
-            # Not open at the broker, but no matching close found either —
-            # could be a signal older than the lookback window, or a data
+            # Not open at the broker, but no matching close found either, # could be a signal older than the lookback window, or a data
             # gap. Log and skip rather than guess at a close price.
             logger.warning(
                 "Signal %s not open at broker and no closing deal found "
-                "within lookback window — skipping.", signal_id)
+                "within lookback window, skipping.", signal_id)
             continue
 
         logger.info(

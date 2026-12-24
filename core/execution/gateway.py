@@ -1,5 +1,5 @@
 """
-Execution Gateway — the deterministic choke point for every trade.
+Execution Gateway, the deterministic choke point for every trade.
 
 Flow: agent -> forex.request_trade -> gateway -> risk checks -> safety
 checks -> BrokerAdapter.submit_order -> broker confirmation -> event.
@@ -10,13 +10,13 @@ that does not pass through the gateway. This is enforced at runtime by
 core.execution.broker_guard.GatewayOnlyAdapter: agent/tools/backend.py
 hands every consumer the write-guarded proxy, and the proxy's
 trade-affecting methods raise GATEWAY_BYPASS_ATTEMPTED unless the calling
-thread is inside execution_scope() — a scope only the gateway (and the
+thread is inside execution_scope(), a scope only the gateway (and the
 kill-switch close-all sweep) enters.
 
 Enforced, in order:
-  1. Idempotency — every request carries a request_id (uuid). A repeated
+  1. Idempotency, every request carries a request_id (uuid). A repeated
      request_id returns the ORIGINAL decision/result from the durable
-     idempotency store (SQLite: execution_idempotency) — no double
+     idempotency store (SQLite: execution_idempotency), no double
      execution, no double modify, no double close. The legacy
      idempotency_key replay path is kept for request_trade.
      An already-executed signal_id is rejected as duplicate.
@@ -32,8 +32,8 @@ Enforced, in order:
      trading is impossible without an explicit config change to
      mode: live. In dry-run the full check pipeline still runs so the
      audit log shows exactly what would have happened; the reported
-     state is dry_run_simulated — never "executed".
-  7. BrokerAdapter.submit_order — broker-confirmed only. A rejection or
+     state is dry_run_simulated, never "executed".
+  7. BrokerAdapter.submit_order, broker-confirmed only. A rejection or
      transport error becomes a structured rejection, never a silent fill.
 
 Trade-request lifecycle (tracked per request_id, every transition
@@ -271,12 +271,12 @@ class ExecutionGateway:
                                  "idempotency_key": req.idempotency_key})
 
         # 1a. Idempotency on request_id (durable): a repeated request_id
-        # returns the ORIGINAL decision — never a second execution.
+        # returns the ORIGINAL decision, never a second execution.
         prior = self._idem_lookup(rid)
         if prior is not None and prior.get("operation") == op:
             self._transition(rid, op, ST_DUPLICATE, symbol=req.symbol,
                              detail={"replayed": True})
-            logger.info("Duplicate request_id %s — returning original decision.", rid)
+            logger.info("Duplicate request_id %s, returning original decision.", rid)
             return GatewayDecision.from_dict(prior["decision"])
 
         # 1b. Legacy idempotency-key replay returns the ORIGINAL decision.
@@ -285,19 +285,19 @@ class ExecutionGateway:
             self._idem_store(rid, op, original.to_dict())
             self._transition(rid, op, ST_DUPLICATE, symbol=req.symbol,
                              detail={"idempotency_key": req.idempotency_key})
-            logger.info("Duplicate idempotency key %s — returning original decision.",
+            logger.info("Duplicate idempotency key %s, returning original decision.",
                         req.idempotency_key)
             return original
 
         # Duplicate-trade prevention: one fill per signal, ever.
         if req.signal_id in self._executed_signal_ids:
-            return self._reject(req, op, "Signal already executed — duplicate trade prevented",
+            return self._reject(req, op, "Signal already executed, duplicate trade prevented",
                                 INVALID_ORDER, volume=0.0)
 
-        # 2. Kill switch — below any agent layer, no bypass path.
+        # 2. Kill switch, below any agent layer, no bypass path.
         if self.kill_switch.is_engaged():
             self._risk_blocked_event(req, KILL_SWITCH_ENGAGED, "kill switch engaged")
-            return self._reject(req, op, "Kill switch is engaged — no new entries allowed",
+            return self._reject(req, op, "Kill switch is engaged, no new entries allowed",
                                 KILL_SWITCH_ENGAGED)
         self._transition(rid, op, ST_VALIDATED, symbol=req.symbol)
 
@@ -355,7 +355,7 @@ class ExecutionGateway:
             return safety  # already a rejection
 
         # 6. Dry-run: the full pipeline ran above; NOTHING live leaves here.
-        # The reported state is dry_run_simulated — never "executed".
+        # The reported state is dry_run_simulated, never "executed".
         if self.config.dry_run:
             return self._reject(req, op,
                                 "dry_run mode: live orders blocked (set mode: live to trade)",
@@ -363,7 +363,7 @@ class ExecutionGateway:
                                 notes=result.notes, risk_inputs=risk_inputs,
                                 state=ST_DRY_RUN)
 
-        # 7. Broker submission — confirmed fills only.
+        # 7. Broker submission, confirmed fills only.
         self._transition(rid, op, ST_APPROVED, symbol=req.symbol,
                          detail={"lot_size": result.lot_size})
         order_req = OrderRequest(
@@ -424,7 +424,7 @@ class ExecutionGateway:
     # adapter calls from agent/daemon/CLI). Closing is risk-reducing, so it
     # is allowed even while the kill switch is engaged. Modifies are blocked
     # while the kill switch is engaged. Every modify/close carries a
-    # request_id: a repeated request_id returns the ORIGINAL result — no
+    # request_id: a repeated request_id returns the ORIGINAL result, no
     # double modify, no double close.
     def close_position(self, ticket, source: str = "agent",
                        request_id: Optional[str] = None) -> dict:
@@ -436,7 +436,7 @@ class ExecutionGateway:
         if prior is not None and prior.get("operation") == op:
             self._transition(rid, op, ST_DUPLICATE,
                              detail={"replayed": True})
-            logger.info("Duplicate close request_id %s — returning original result.", rid)
+            logger.info("Duplicate close request_id %s, returning original result.", rid)
             return dict(prior["decision"])
 
         try:
@@ -444,7 +444,7 @@ class ExecutionGateway:
         except (TypeError, ValueError):
             return self._action_reject(rid, op, "INVALID_TICKET",
                                        f"ticket must be an integer, got {ticket!r}")
-        # Closing reduces risk — allowed even while the kill switch is engaged.
+        # Closing reduces risk, allowed even while the kill switch is engaged.
         symbol = "unknown"
         try:
             for pos in self.adapter.positions():
@@ -519,7 +519,7 @@ class ExecutionGateway:
         if prior is not None and prior.get("operation") == op:
             self._transition(rid, op, ST_DUPLICATE,
                              detail={"replayed": True})
-            logger.info("Duplicate modify request_id %s — returning original result.", rid)
+            logger.info("Duplicate modify request_id %s, returning original result.", rid)
             return dict(prior["decision"])
 
         try:
@@ -531,7 +531,7 @@ class ExecutionGateway:
         if self.kill_switch.is_engaged():
             return self._action_reject(
                 rid, op, KILL_SWITCH_ENGAGED,
-                "Kill switch is engaged — position modifies are blocked")
+                "Kill switch is engaged, position modifies are blocked")
         if stop_loss is None and take_profit is None:
             return self._action_reject(rid, op, INVALID_ORDER,
                                        "nothing to modify: supply stop_loss and/or take_profit")
@@ -689,7 +689,7 @@ class ExecutionGateway:
                                     RISK_LIMIT_EXCEEDED, risk_inputs=risk_inputs)
             risk_inputs["spread"] = quote.spread
         else:
-            risk_inputs["quote"] = "unavailable — spread/market-open checks skipped"
+            risk_inputs["quote"] = "unavailable, spread/market-open checks skipped"
 
         min_equity = self.config.risk.min_account_equity
         equity = risk_inputs.get("equity", 0)
@@ -719,8 +719,8 @@ class ExecutionGateway:
             idempotency_key=req.idempotency_key, request_id=req.request_id or "",
             state=state, volume=volume, notes=notes or [],
         )
-        # Cache idempotency rejections too — a replayed key must return the
-        # identical decision, approved or not — and persist for restarts.
+        # Cache idempotency rejections too, a replayed key must return the
+        # identical decision, approved or not, and persist for restarts.
         self._decisions[req.idempotency_key] = decision
         self._idem_store(decision.request_id, operation, decision.to_dict())
         self._transition(decision.request_id, operation, state, symbol=req.symbol,

@@ -56,9 +56,9 @@ def test_confirmed_profit_label():
                            "exit_price": 1.1100,
                            "time": "2026.09.22 12:00:00"})
     md = page_of(tr)
-    assert "**Status:** CLOSED \u2014 PROFIT (broker-confirmed)" in md
+    assert "**Status:** CLOSED,  PROFIT (broker-confirmed)" in md
     assert "$10,845.73 (broker-confirmed net)" in md
-    assert "## Why profit \u2014 broker-confirmed" in md
+    assert "## Why profit,  broker-confirmed" in md
     assert "PROVISIONAL" not in md.split("**Status:**")[1].split("\n")[0]
 
 
@@ -67,9 +67,9 @@ def test_confirmed_loss_label():
                            "exit_price": 1.0950,
                            "time": "2026.09.22 12:00:00"})
     md = page_of(tr)
-    assert "**Status:** CLOSED \u2014 LOSS (broker-confirmed)" in md
+    assert "**Status:** CLOSED,  LOSS (broker-confirmed)" in md
     assert "$-250.50 (broker-confirmed net)" in md
-    assert "## Why loss \u2014 broker-confirmed" in md
+    assert "## Why loss,  broker-confirmed" in md
 
 
 def test_confirmed_breakeven_requires_exact_zero_net():
@@ -78,7 +78,7 @@ def test_confirmed_breakeven_requires_exact_zero_net():
                            "time": "2026.09.22 12:00:00",
                            "commission": 0.0, "swap": 0.0})
     md = page_of(tr)
-    assert "**Status:** CLOSED \u2014 BREAKEVEN (broker-confirmed)" in md
+    assert "**Status:** CLOSED,  BREAKEVEN (broker-confirmed)" in md
     assert "exactly" in md and "$0.00" in md
 
 
@@ -89,11 +89,11 @@ def test_provisional_estimate_never_drives_outcome_label():
                            "note": "profit estimated from specs tick_value, "
                                    "excl. commission/swap"})
     md = page_of(tr)
-    assert "**Status:** CLOSED \u2014 PROVISIONAL ESTIMATE (unconfirmed)" in md
+    assert "**Status:** CLOSED,  PROVISIONAL ESTIMATE (unconfirmed)" in md
     assert "provisional estimate" in md
     assert "NOT broker-confirmed" in md
-    assert "CLOSED \u2014 LOSS" not in md
-    assert "CLOSED \u2014 PROFIT" not in md
+    assert "CLOSED,  LOSS" not in md
+    assert "CLOSED,  PROFIT" not in md
     assert "## Why this is only a provisional estimate" in md
 
 
@@ -104,7 +104,7 @@ def test_provisional_explicit_flag_wins():
                            "confirmation": "provisional"})
     md = page_of(tr)
     assert "PROVISIONAL ESTIMATE" in md
-    assert "CLOSED \u2014 PROFIT" not in md
+    assert "CLOSED,  PROFIT" not in md
 
 
 def test_explicit_broker_confirmation_overrides_note():
@@ -130,7 +130,7 @@ def test_entry_price_exit_is_not_breakeven():
 def test_unknown_when_no_close():
     tr = make_trade(close=None)
     md = page_of(tr)
-    assert "**Status:** OUTCOME UNKNOWN \u2014 under reconciliation" in md
+    assert "**Status:** OUTCOME UNKNOWN,  under reconciliation" in md
     assert "- P&L: unknown" in md
     assert "no profit or loss is claimed" in md
 
@@ -354,7 +354,7 @@ def test_end_to_end_clean_mixed_classes(tmp_path, monkeypatch):
     assert "provisional estimate(s) (not counted)" in idx
     prov_page = (out / "2026-09-22" / f"{FAKE_TICKET2}.md").read_text()
     assert "PROVISIONAL ESTIMATE" in prov_page
-    assert "CLOSED \u2014 LOSS" not in prov_page
+    assert "CLOSED,  LOSS" not in prov_page
 
 
 def test_end_to_end_real_data_privacy_clean(tmp_path):

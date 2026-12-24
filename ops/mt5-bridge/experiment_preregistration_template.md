@@ -1,4 +1,4 @@
-# Experiment pre-registration — <EXPERIMENT NAME>
+# Experiment pre-registration, <EXPERIMENT NAME>
 
 <!-- PREREG
 name: <experiment-name, e.g. cooldown-6h>
@@ -25,7 +25,7 @@ config_snapshot: <path + sha256 + date, e.g. run/risk_config.json @ 2026-10-25 (
 ## 1. Idea under test (EXACTLY ONE)
 
 <State the single idea this window tests, in one or two sentences.
-If you have two ideas, you need two windows — never test two ideas in one
+If you have two ideas, you need two windows, never test two ideas in one
 window, because then neither result means anything.>
 
 Example: "A 6-hour same-symbol cooldown after any close reduces churn on
@@ -40,7 +40,7 @@ M15 noise without giving up the symbols' real moves."
 
 ## 3. Fixed risk (UNCHANGED)
 
-- **Risk per trade: $100** — 0.05% of the $200,000 planning basis. Not
+- **Risk per trade: $100**, 0.05% of the $200,000 planning basis. Not
   negotiable inside a window.
 - **Max concurrent positions: 10.** Not negotiable inside a window.
 - Kill switch (2% daily loss) and all executor gates stay exactly as the
@@ -48,17 +48,17 @@ M15 noise without giving up the symbols' real moves."
 
 ## 4. Fixed symbols
 
-<List the symbols this window covers — either the full 77-symbol watchlist
+<List the symbols this window covers, either the full 77-symbol watchlist
 or an explicit subset. A subset must be named here BEFORE the window opens;
 shrinking the list mid-window because a symbol is losing is
 cherry-picking, not science.>
 
 ## 5. Fixed config snapshot
 
-- Snapshot reference: <path + sha256 + date — copy from the PREREG block>
+- Snapshot reference: <path + sha256 + date, copy from the PREREG block>
 - No config, risk, or EA change ships during the window. If something must
   change for safety (kill-switch trip, broker outage), the window is voided
-  and the deviation is journaled — the results are not silently kept.
+  and the deviation is journaled, the results are not silently kept.
 
 ## 6. Stop conditions (defined UPFRONT, before the window opens)
 
@@ -66,8 +66,7 @@ cherry-picking, not science.>
   drawdown exceeds **$<X>** (copy from the PREREG block). A stopped window
   still publishes everything journaled so far.
 - **Inconclusive, not "promising":** if fewer than **<N>** trades fire per
-  variant (copy from the PREREG block), the window is **inconclusive** —
-  never "promising", never "trending well". Small samples decide nothing.
+  variant (copy from the PREREG block), the window is **inconclusive**, never "promising", never "trending well". Small samples decide nothing.
 - **Kill-switch trip:** the charter's kill-switch discipline applies
   unchanged; a trip voids the window.
 - No new stop condition may be invented after the window opens.
@@ -92,10 +91,10 @@ direction versus baseline AND versus the control variant, with at least
 ## 8. Variants
 
 <One bullet per variant, matching the PREREG block's `variants:` list
-exactly. The first variant is always the control — current behavior,
+exactly. The first variant is always the control, current behavior,
 unchanged.>
 
-- **<variant-a>** (control): <what it does — current behavior, unchanged>
+- **<variant-a>** (control): <what it does, current behavior, unchanged>
 - **<variant-b>**: <what changes, precisely enough that someone else could
   reimplement it>
 
@@ -108,11 +107,11 @@ by omission and voids the whole window.
 > "The demo would still feel or be like real money to you."
 
 Every variant in this window must be one we would run with **actual
-capital** — the same risk plan, the same sizing, the same stops. No
+capital**, the same risk plan, the same sizing, the same stops. No
 widened stops, no experimental leverage, no "let's see what happens"
 sizing justified by "it's only demo". The demo is a **strict laboratory,
 not a permissive one**: it exists to reject ideas cheaply, not to excuse
-sloppy ones. Treat every demo dollar as real money — because the habits
+sloppy ones. Treat every demo dollar as real money, because the habits
 built here are the ones that will touch real money later.
 
 Concretely: if a variant's risk profile would make you flinch with real
@@ -126,8 +125,8 @@ it.
   date falls inside the window, and journals the same block on the
   reflection event.
 - If a variant has no journaled trades yet, the reflection says so honestly
-  ("no variant data journaled yet") — it never invents numbers and never
+  ("no variant data journaled yet"), it never invents numbers and never
   borrows another variant's trades.
 - At window end, the final reflection of the window states the verdict per
   variant against §7, and the verdict is pushed to the evidence repo with
-  the journal slice — winners AND losers.
+  the journal slice, winners AND losers.

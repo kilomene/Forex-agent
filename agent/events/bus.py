@@ -3,25 +3,24 @@
 Every subsystem occurrence worth an agent's attention is validated against
 the structured schema below, persisted to local storage, fanned out to
 in-process subscribers, and optionally POSTed to a configured webhook URL.
-The agent never has to poll "do we have a signal?" — events are emitted
+The agent never has to poll "do we have a signal?", events are emitted
 proactively and remain pollable via CLI/API.
 
 Schema (TARGET ARCHITECTURE section 4):
     {"event": "<type>", "ts": "<ISO-8601>", ...type-specific fields}
 
-Persistence (writes via the real storage.Store surface —
-see agent/API_DEPS.md):
-  * ``enqueue_event`` — the durable FIFO queue. The health_monitor daemon
+Persistence (writes via the real storage.Store surface, see agent/API_DEPS.md):
+  * ``enqueue_event``, the durable FIFO queue. The health_monitor daemon
     drains it (``dequeue_events``) and forwards to the Worker cloud layer.
     Destructive reads, so the agent's pollable log does NOT read this.
-  * ``journal_add(kind="event", ...)`` — the pollable event LOG.
+  * ``journal_add(kind="event", ...)``, the pollable event LOG.
     ``poll()`` reads it back non-destructively via
     ``journal_query(kind="event", since=..., limit=...)``.
-  * ``event_journal_add`` — the push-event DELIVERY journal (Phase 4).
+  * ``event_journal_add``, the push-event DELIVERY journal (Phase 4).
     Every published event is recorded here with its unique ``event_id``
     and severity. The SSE stream (scripts/local_api.py ``GET /events``)
     replays from this journal, so a reconnecting agent can resume with
-    ``resume_from=<event_id>`` and never miss — or double-process — an
+    ``resume_from=<event_id>`` and never miss, or double-process, an
     event. Duplicates are impossible: ``event_id`` is UNIQUE, a retried
     publish of the same id is ignored, and the agent can always dedup
     on ``event_id``.
@@ -253,7 +252,7 @@ def validate_event(event: dict) -> dict:
     Returns a normalized *copy* (ts stamped if absent). ``event_id`` and
     ``severity`` are accepted as implicit meta fields on every event type;
     a present-but-invalid ``severity`` is rejected. Raises ValueError
-    listing every problem found — malformed events are rejected, never
+    listing every problem found, malformed events are rejected, never
     silently repaired (except for the missing-ts convenience stamp).
     """
     problems: List[str] = []
@@ -311,7 +310,7 @@ def configure(store=None, webhook_url: Optional[str] = None) -> None:
     """Inject dependencies (used by tests and embedding hosts).
 
     store: storage.Store-compatible object (enqueue_event / journal_add /
-           journal_query — see agent/API_DEPS.md).
+           journal_query, see agent/API_DEPS.md).
     webhook_url: optional HTTPS URL receiving every published event.
     """
     global _store_override
@@ -377,7 +376,7 @@ def _store_journal_event(store, event: dict) -> None:
     """Push-delivery journal write (Phase 4).
 
     Every published event lands in the persistent event journal with its
-    unique event_id — this is what the SSE stream replays from. Stores
+    unique event_id, this is what the SSE stream replays from. Stores
     without the event_journal_* surface (legacy fakes) are skipped: the
     queue + pollable log above remain the backward-compatible record.
     """
@@ -429,7 +428,7 @@ _sub_lock = threading.Lock()
 def subscribe(event_type: str, handler: Callable[[dict], None]) -> None:
     """Register ``handler(event_dict)`` for an event type (or "*" for all).
 
-    Handler exceptions are caught and logged — one bad subscriber never
+    Handler exceptions are caught and logged, one bad subscriber never
     breaks publishing for the others.
     """
     if not callable(handler):
@@ -537,7 +536,7 @@ def replay_after(event_id: str, limit: int = 1000) -> List[dict]:
 
     Used by reconnecting SSE subscribers (``resume_from``) and the
     ``--since-id`` poll fallback. Raises ValueError when ``event_id`` is
-    unknown — a client holding an id the journal never saw is almost
+    unknown, a client holding an id the journal never saw is almost
     certainly talking to a fresh/rotated journal and must say so loudly,
     not silently miss events.
     """
@@ -565,7 +564,7 @@ def acknowledge(event_id: str) -> bool:
 
     Cumulative: the named event and every event journaled at/before it
     are marked delivered. Returns True when the id was known, False when
-    unknown. Ack is a delivery marker only — replays still return acked
+    unknown. Ack is a delivery marker only, replays still return acked
     events, and the agent dedups on ``event_id``.
     """
     if not isinstance(event_id, str) or not event_id:

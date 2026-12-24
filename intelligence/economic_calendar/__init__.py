@@ -1,4 +1,4 @@
-"""Economic calendar: provider interface only — no fabricated events, ever."""
+"""Economic calendar: provider interface only, no fabricated events, ever."""
 
 from .provider import CalendarEvent, CalendarProvider, get_calendar
 

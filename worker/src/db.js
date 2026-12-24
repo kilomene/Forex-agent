@@ -100,7 +100,7 @@ export async function setStatus(db, id, status, extra = {}) {
     fields.push('rejection_reason = ?');
     values.push(extra.rejection_reason);
   }
-  // Set by POST /signals/:id/failed — the bridge's MT5 order_send failure
+  // Set by POST /signals/:id/failed, the bridge's MT5 order_send failure
   // detail. Requires migration 0002 (adds failure_reason to signals).
   if ('failure_reason' in extra) {
     fields.push('failure_reason = ?');
@@ -147,7 +147,7 @@ export async function setSetting(db, key, value) {
 
 /**
  * 'manual' (default, safe) or 'autonomous'. Defaults to manual so a fresh
- * deploy — or a DB row that was never set — never silently trades without
+ * deploy, or a DB row that was never set, never silently trades without
  * approval.
  */
 export async function getTradingMode(db) {
@@ -157,12 +157,12 @@ export async function getTradingMode(db) {
 
 // --- Kill switch ---
 // Two independent mechanisms:
-//   1. `kill_switch_engaged` — a persistent toggle. While true, NO new
-//      entry can happen, autonomous or manual — checked at every gate
+//   1. `kill_switch_engaged`, a persistent toggle. While true, NO new
+//      entry can happen, autonomous or manual, checked at every gate
 //      (autonomous auto-approval, manual /approve, and the bridge's own
-//      risk.py as a third, independent check — defense in depth, the
+//      risk.py as a third, independent check, defense in depth, the
 //      same principle the whole risk-engine architecture is built on).
-//   2. `kill_switch_close_all_requested_at` — a one-shot timestamp
+//   2. `kill_switch_close_all_requested_at`, a one-shot timestamp
 //      marker, not a toggle. Setting it asks the bridge to immediately
 //      force-close every open position on its next (fast) poll cycle,
 //      bypassing all normal exit logic. Cleared once the bridge
@@ -192,7 +192,7 @@ export async function clearCloseAllRequest(db) {
 
 // --- API clients (per-client credentials) ---
 // Provisioned records created by scripts/provision-client.mjs. Secrets are
-// stored as SHA-256 hex digests only — never raw secrets. Revoked clients
+// stored as SHA-256 hex digests only, never raw secrets. Revoked clients
 // are rejected by auth.js without distinguishing the failure reason.
 
 export async function getApiClient(db, clientId) {
@@ -369,7 +369,7 @@ export async function getChartData(db, symbol, timeframe) {
     .first();
 }
 
-/** Every symbol/timeframe combination currently being reported — lets the
+/** Every symbol/timeframe combination currently being reported, lets the
  * app's pickers only offer what's actually available, not guess at it. */
 export async function listAvailableCharts(db) {
   const { results } = await db

@@ -17,7 +17,7 @@ Protocol (minimal MCP-compatible surface):
 Notes:
 - One JSON-RPC message per line on stdin; one response line on stdout.
 - Notifications (no "id") get no response.
-- All logging goes to stderr — stdout is the protocol and must stay clean.
+- All logging goes to stderr, stdout is the protocol and must stay clean.
 - Tool results are ALWAYS returned as result.content text (even when the
   tool itself reports ok:false); isError=true only when the CALL failed
   (unknown tool, bad arguments, internal crash).
@@ -104,7 +104,7 @@ def handle_request(message: dict) -> Optional[dict]:
             result = registry.call(name, arguments)
         except KeyError:
             return _err(request_id, -32601, "Unknown tool: %r" % name)
-        except Exception as exc:  # noqa: BLE001 — a crashing tool is a server error
+        except Exception as exc:  # noqa: BLE001, a crashing tool is a server error
             logger.exception("tool %s crashed", name)
             return _err(request_id, -32603,
                         "Tool %s failed: %s" % (name, exc))
@@ -132,7 +132,7 @@ def serve(stdin=None, stdout=None) -> None:
             continue
         try:
             response = handle_request(message)
-        except Exception as exc:  # noqa: BLE001 — never die on one message
+        except Exception as exc:  # noqa: BLE001, never die on one message
             logger.exception("request handling crashed")
             response = _err(message.get("id") if isinstance(message, dict) else None,
                             -32603, "Internal error: %s" % exc)

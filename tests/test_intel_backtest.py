@@ -90,7 +90,7 @@ class ContractStrategy:
 
 
 # ---------------------------------------------------------------------------
-# 1. Labeler — the REAL module (original test_backtest.py tested a copy)
+# 1. Labeler, the REAL module (original test_backtest.py tested a copy)
 # ---------------------------------------------------------------------------
 
 def test_label_buy_clean_tp_hit():
@@ -143,7 +143,7 @@ def test_forming_candle_cannot_fake_a_signal():
                         min_history=60)
     assert rows == [], f"forming-candle spike must not emit a signal, got {rows}"
     # And the engine handed the strategy full windows (no pre-truncation):
-    # every window ends with the newest candle — live parity.
+    # every window ends with the newest candle, live parity.
     assert [w[-1].time for w in strategy.seen_windows] == \
         [candles[i].time for i in range(60, 70)]
 

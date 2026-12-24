@@ -1,19 +1,19 @@
 """
-Position exit management — ported from the original bridge's
+Position exit management, ported from the original bridge's
 exit_manager.py, now behind BrokerAdapter (no direct MetaTrader5).
 
 SAFETY PRINCIPLE (enforced in code, not just documented): every action
-here can only move a position toward LESS risk — tightening a stop,
+here can only move a position toward LESS risk, tightening a stop,
 locking in profit, or closing a trade that's overstayed. It never widens
 a stop, never adds to a position, and never opens new exposure.
 
 Three mechanisms, in order of precedence:
-  1. Time-based exit — close a position open longer than
+  1. Time-based exit, close a position open longer than
      `max_hold_hours` without hitting TP. Prevents "hope and hold."
-  2. Trailing stop — once profit >= `trailing_activation_atr` * ATR,
+  2. Trailing stop, once profit >= `trailing_activation_atr` * ATR,
      trail SL `trailing_atr_multiplier` * ATR behind price. Only moves
      the stop in the favorable direction (tightens), never loosens.
-  3. Breakeven stop — once profit >= `breakeven_trigger_atr` * ATR,
+  3. Breakeven stop, once profit >= `breakeven_trigger_atr` * ATR,
      move SL to entry. Trade can no longer lose money.
 
 Close reporting goes to an `on_close(signal_id, reason, close_price,
@@ -79,7 +79,7 @@ def _close_position(adapter: BrokerAdapter, pos: Position, reason: str,
     except Exception:
         logger.exception("Failed to close ticket %s (%s).", pos.ticket, pos.symbol)
         return False
-    logger.info("Closed ticket %s (%s) @ %.5f — reason=%s",
+    logger.info("Closed ticket %s (%s) @ %.5f, reason=%s",
                 pos.ticket, pos.symbol, close_price, reason)
     costs = get_position_costs(adapter, pos.position_id)
     events_mod.emit({"event": "position.closed", "ticket": pos.ticket,
@@ -104,13 +104,13 @@ def manage_open_positions(
 
     `on_close(signal_id, reason, close_price, costs)` is called for every
     close so the caller can sync the cloud / journal. Never raises for a
-    single bad position — problems are logged and the pass continues.
+    single bad position, problems are logged and the pass continues.
     """
     stats = {"checked": 0, "closed": 0, "sl_tightened": 0, "skipped": 0}
     try:
         positions = adapter.positions()
     except Exception:
-        logger.exception("Could not list positions — skipping exit pass.")
+        logger.exception("Could not list positions, skipping exit pass.")
         return stats
 
     for pos in positions:

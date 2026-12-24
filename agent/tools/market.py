@@ -186,7 +186,7 @@ def forex_analyze(symbol: str, timeframe: str = "M15") -> dict:
                                      "note": "strategy evaluation failed: %s" % exc}
 
     # ML: honest stub via the real intelligence.ml module (serving PARKED:
-    # no labeled dataset, no trained model — see intelligence/ml/predict.py).
+    # no labeled dataset, no trained model, see intelligence/ml/predict.py).
     try:
         from intelligence.ml.predict import get_ml_prediction  # noqa: PLC0415
         ml = get_ml_prediction()

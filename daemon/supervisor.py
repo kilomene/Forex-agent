@@ -1,19 +1,19 @@
-"""supervisor — lifecycle library behind ``scripts/forex-daemons``.
+"""supervisor, lifecycle library behind ``scripts/forex-daemons``.
 
 The shell script owns process management (PID files, locks, start/stop);
 this module owns *state*:
 
-  * ``daemon_state(name)`` — per-daemon running/stopped/stale report.
-  * ``collect_health()`` — aggregate: daemon liveness + kill-switch latch
+  * ``daemon_state(name)``, per-daemon running/stopped/stale report.
+  * ``collect_health()``, aggregate: daemon liveness + kill-switch latch
     + broker_status + event-journal tail + disk. Backs
     ``forex-daemons health``.
-  * ``restart_safety_sequence()`` — the ordered post-restart sequence:
+  * ``restart_safety_sequence()``, the ordered post-restart sequence:
     load local state -> broker probe (honest) -> reconcile positions ->
     verify event state (journal intact, SSE resume works) ->
     verify monitoring/notifications/MCP config -> prune event journal ->
     report health. Backs ``forex-daemons safety`` and runs automatically
     at the end of ``forex-daemons restart``.
-  * ``prune_event_journal()`` — bounded, config-driven event-journal
+  * ``prune_event_journal()``, bounded, config-driven event-journal
     pruning. Backs ``forex-daemons prune`` and the systemd prune timer.
 
 Safety invariants enforced here:
@@ -242,26 +242,26 @@ def restart_safety_sequence(config=None, store=None) -> Dict[str, Any]:
     """Run the ordered post-restart safety sequence and report.
 
     Steps:
-      1. load_local_state — config, kill-switch latch, persisted daemon
+      1. load_local_state, config, kill-switch latch, persisted daemon
          states, idempotency-store readability. Never repeats a trade:
          the idempotency keys are only *read* here.
-      2. broker — broker_status() probe; honest ``connected`` flag.
-      3. reconcile — core.reconciliation over believed-open signals, but
+      2. broker, broker_status() probe; honest ``connected`` flag.
+      3. reconcile, core.reconciliation over believed-open signals, but
          only when the broker is connected; skipped honestly otherwise.
-         Reconciliation never trades — it only reports externally-closed
+         Reconciliation never trades, it only reports externally-closed
          positions.
-      4. event_state — journal intact; SSE ``resume_from`` works across
+      4. event_state, journal intact; SSE ``resume_from`` works across
          the restart (event_journal_after(last_id) is empty, last_id is
          stable and readable).
-      5. monitoring — persisted daemon states + notifications/Worker
+      5. monitoring, persisted daemon states + notifications/Worker
          config intact (daemons re-read config every cycle; nothing to
          push).
-      6. prune — bounded event-journal pruning.
-      7. health — aggregate health report.
+      6. prune, bounded event-journal pruning.
+      7. health, aggregate health report.
 
     ``ok`` is True when every step that *must* succeed did. A
     disconnected broker is reported honestly in the broker step and
-    degrades (not fails) the sequence — the local safety posture
+    degrades (not fails) the sequence, the local safety posture
     (kill switch, idempotency, journal) is what must be intact.
     """
     if config is None:
@@ -335,7 +335,7 @@ def restart_safety_sequence(config=None, store=None) -> Dict[str, Any]:
     else:
         step("reconcile", True, {
             "skipped": True,
-            "reason": "broker not connected — nothing to reconcile against",
+            "reason": "broker not connected, nothing to reconcile against",
         }, critical=False)
 
     # -- 4. event state -------------------------------------------------------

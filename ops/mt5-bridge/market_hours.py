@@ -7,8 +7,8 @@ FX weekend (server time, GMT+3 / EEST for the whole experiment period):
   - Sunday 22:00 GMT open   ->  Monday 01:00 server
 
 The experiment rule is conservative: the market is treated as CLOSED for
-ALL of Saturday (server) — even though the first hour of Saturday server
-time is technically still Friday evening GMT — plus Sunday before 01:00
+ALL of Saturday (server), even though the first hour of Saturday server
+time is technically still Friday evening GMT, plus Sunday before 01:00
 (server). New positions are only ever blocked by this gate, never
 existing ones, so the conservative reading costs nothing and matches the
 charter ("Saturday all day" closed).
@@ -30,7 +30,7 @@ SERVER_UTC_OFFSET_H = 3
 
 # Closed window: (weekday, start_hour) .. (weekday, end_hour), server time.
 # Monday=0 ... Sunday=6. All of Saturday is closed (conservative rule).
-# Racheal engagement #3 (2026-10-09): FIXED — CLOSED_TO was (6, 1) Sunday
+# Racheal engagement #3 (2026-10-09): FIXED, CLOSED_TO was (6, 1) Sunday
 # 01:00, but FX opens Sunday 22:00 GMT = Monday 01:00 server. The old code
 # reported the market OPEN for all of Sunday, 24h early. Correct close:
 # Saturday 00:00 server through Monday 01:00 server.

@@ -196,7 +196,7 @@ def _fresh_env(monkey_name):
 
     storage.Store resolves its path from storage.store.DEFAULT_DB_PATH
     (read from FOREX_AGENT_STORAGE at import time), so patch the module
-    global — setting the env var alone is not enough once imported.
+    global, setting the env var alone is not enough once imported.
     """
     import shutil  # noqa: E402
     from pathlib import Path  # noqa: E402

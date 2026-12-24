@@ -1,6 +1,6 @@
 """Local SQLite persistence for the forex-agent subsystem.
 
-This is the LOCAL store (TARGET_ARCHITECTURE.md §5) — it is NOT the Worker
+This is the LOCAL store (TARGET_ARCHITECTURE.md §5), it is NOT the Worker
 D1 schema. It holds risk state, the kill-switch latch, the event queue, the
 audit log, and the journal. It must survive Worker/cloud outage: local risk
 controls keep working with no network.
@@ -256,7 +256,7 @@ class Store:
     def event_journal_add(self, event_id: str, event: str, severity: str,
                           ts: str, payload: dict) -> int:
         """Record a published event. Duplicate event_id is ignored
-        (INSERT OR IGNORE) — the existing row id is returned. Returns the
+        (INSERT OR IGNORE), the existing row id is returned. Returns the
         journal row id."""
         if not event_id:
             raise ValueError("event_id is required")
@@ -322,7 +322,7 @@ class Store:
         return row["event_id"] if row else None
 
     def event_journal_ack(self, event_id: str) -> int:
-        """Mark `event_id` — and every event recorded at/before it — as
+        """Mark `event_id`, and every event recorded at/before it, as
         acknowledged (cumulative receipt, stream semantics). Returns the
         number of rows marked, or 0 when `event_id` is unknown."""
         ts = _utcnow()
@@ -355,8 +355,7 @@ class Store:
         Deletes rows older than `retention_days`, then caps the table at
         `max_events` newest rows. The bound is on *event_id* order (the
         SSE replay order), so resume_from semantics stay intact: the
-        newest events — the ones a reconnecting consumer asks about —
-        are always kept. Returns {"pruned": n, "remaining": m}.
+        newest events, the ones a reconnecting consumer asks about, are always kept. Returns {"pruned": n, "remaining": m}.
 
         Pruning is config-driven (events.journal_retention_days /
         events.journal_max_events) and runs from the supervisor safety
@@ -391,7 +390,7 @@ class Store:
 
         Record shape: {"request_id", "operation", "decision" (dict),
         "created_at"}. Used by the execution gateway; the first stored
-        decision for a request_id is the original — never overwritten.
+        decision for a request_id is the original, never overwritten.
         """
         with self._lock:
             row = self._conn.execute(

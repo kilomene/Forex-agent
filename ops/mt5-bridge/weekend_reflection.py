@@ -220,7 +220,7 @@ def main():
     dd = perf["max_drawdown"]
     pf_s = f"{perf['profit_factor']:.2f}" if perf["profit_factor"] is not None else "n/a"
     sort_s = f"{perf['sortino_ratio']:+.2f}" if perf["sortino_ratio"] is not None else "n/a"
-    lines = [f"# Weekend reflection — {today}", "",
+    lines = [f"# Weekend reflection, {today}", "",
              f"Closed trades so far: **{overall['trades']}**",
              f"({raw_close_events} journaled close events deduped to "
              f"{overall['trades']} unique trades by broker ticket)",
@@ -276,7 +276,7 @@ def main():
         lines.append(f"- {wday}: {s['trades']} trades, {s['win_rate']:.1f}% "
                      f"win, {s['total']:+.2f}")
     lines.append("")
-    lines.append("## Proposed tweaks (require Zenas's approval — never auto-applied)")
+    lines.append("## Proposed tweaks (require Zenas's approval, never auto-applied)")
     n = 1
     weak = [k for k, s in reflection["by_symbol"].items()
             if s["trades"] >= 20 and s["win_rate"] < 35]

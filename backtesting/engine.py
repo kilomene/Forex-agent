@@ -1,21 +1,21 @@
-"""Walk-forward backtest engine — FULLY SEPARATED from live execution.
+"""Walk-forward backtest engine, FULLY SEPARATED from live execution.
 
 Separation guarantees (structural, not just conventional):
   1. `run_backtest` wraps whatever adapter it receives in `_ReadOnlyAdapter`.
      Only read paths (candles/health/symbols/positions/...) are forwarded;
      `submit_order` / `modify_order` / `close_position` raise
      BacktestError(ORDER_BLOCKED). A backtest run is structurally incapable
-     of placing a live order — even if handed the live MT5Adapter.
+     of placing a live order, even if handed the live MT5Adapter.
   2. This module never imports MetaTrader5, never touches the execution
      gateway, and asserts nothing about dry-run: it cannot trade, period.
   3. Data flows one way: adapter -> strategy -> labeler -> rows.
 
 CLOSED-CANDLE FIX (the repaint bug, fixed at the seam):
-  The walk passes `window = candles[:i+1]` to `strategy.evaluate()` — the
+  The walk passes `window = candles[:i+1]` to `strategy.evaluate()`, the
   same shape the live path hands the strategy. Per the Strategy contract
   (core/strategies), the LAST element of that window is treated as forming
   and excluded from signal logic, so signals are evaluated on closed
-  candles only — exactly like live. The backtest must NOT pre-truncate the
+  candles only, exactly like live. The backtest must NOT pre-truncate the
   window: doing so would evaluate one candle deeper than live and silently
   diverge from production behavior. The signal's `candle_time` (the closed
   candle it fired on) anchors the outcome labeling.
@@ -105,7 +105,7 @@ def extract_features(signal) -> dict:
         "smc_trend_downtrend": 1 if trend == "downtrend" else 0,
         "smc_trend_ranging": 1 if trend == "ranging" else 0,
     }
-    assert list(row) == FEATURE_COLUMNS, "feature schema drift — update together"
+    assert list(row) == FEATURE_COLUMNS, "feature schema drift, update together"
     return row
 
 
@@ -130,7 +130,7 @@ def _entry_index(candles, signal, symbol) -> int:
     raise BacktestError(
         SIGNAL_CANDLE_NOT_FOUND,
         f"signal for {symbol} is timestamped at {candle_time}, which is not in "
-        "its evaluation window — refusing to label against the wrong candle",
+        "its evaluation window, refusing to label against the wrong candle",
     )
 
 
@@ -142,14 +142,14 @@ def run_backtest(adapter, strategy, symbols, start, end, *,
     """Walk history forward, evaluate the strategy, label every signal.
 
     Returns a list of {symbol, strategy, direction, candle_time, <features>,
-    outcome} rows — one per signal that fired. `symbols`: iterable of str.
+    outcome} rows, one per signal that fired. `symbols`: iterable of str.
     `start`/`end`: datetimes bounding the backtest window.
 
     At each step i the strategy sees `candles[:i+1]`; per the Strategy
     contract its last element is the forming candle and is excluded from
-    signal logic — the same closed-candle semantics as live. The outcome is
+    signal logic, the same closed-candle semantics as live. The outcome is
     labeled forward from the signal's own candle (entry candle excluded
-    from its own outcome check — no lookahead).
+    from its own outcome check, no lookahead).
     """
     if not symbols:
         raise BacktestError(CONFIG_INVALID, "symbols must be non-empty")
@@ -158,7 +158,7 @@ def run_backtest(adapter, strategy, symbols, start, end, *,
 
     ro = _ReadOnlyAdapter(adapter)
     logger.info(
-        "Backtest starting: adapter wrapped read-only — live order submission "
+        "Backtest starting: adapter wrapped read-only, live order submission "
         "is structurally disabled for this run."
     )
 
@@ -168,7 +168,7 @@ def run_backtest(adapter, strategy, symbols, start, end, *,
                                            max_candles=max_candles)
         logger.info("Fetched %d candles for %s %s", len(candles), symbol, timeframe)
         for i in range(min_history, len(candles)):
-            # The strategy treats window[-1] as forming — same as live.
+            # The strategy treats window[-1] as forming, same as live.
             window = candles[: i + 1]
             signal = _evaluate(strategy, symbol, window)
             if signal is None:
@@ -242,7 +242,7 @@ def _build_strategy(timeframe):
     try:
         from config import EmaRsiStrategyConfig  # config-builder's loader
         cfg = EmaRsiStrategyConfig()
-    except Exception:  # noqa: BLE001 — fall back to documented defaults
+    except Exception:  # noqa: BLE001, fall back to documented defaults
         from types import SimpleNamespace
 
         cfg = SimpleNamespace(

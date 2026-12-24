@@ -2,7 +2,7 @@
  * Sends real push notifications via FCM HTTP v1 API.
  *
  * FCM v1 requires an OAuth2 access token obtained by signing a JWT with the
- * Firebase service account's private key (RS256) — the old server-key API
+ * Firebase service account's private key (RS256), the old server-key API
  * is deprecated. Workers has Web Crypto (crypto.subtle) so we do the RS256
  * signing natively, no external library needed.
  *
@@ -17,7 +17,7 @@ const SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';
 // Module-level OAuth token cache. Tokens are good for 3600s; we reuse the
 // cached token until it is within REFRESH_SKEW_SEC of expiry, then mint a
 // fresh one. This replaces the original behavior of re-minting a token per
-// device per push. Cached per Worker isolate — safe: worst case an isolate
+// device per push. Cached per Worker isolate, safe: worst case an isolate
 // mints its own token once an hour.
 let cachedToken = null; // { access_token, expires_at_ms }
 const REFRESH_SKEW_SEC = 300;
@@ -98,7 +98,7 @@ async function mintAccessToken(serviceAccount) {
 
   // Return the token plus when it stops being usable, so callers can
   // cache it and only re-mint near expiry. We don't trust the response's
-  // expires_in blindly — we still apply our own refresh skew.
+  // expires_in blindly, we still apply our own refresh skew.
   const expiresInSec = Number(data.expires_in) || 3600;
   return {
     access_token: data.access_token,
@@ -121,7 +121,7 @@ async function getValidAccessToken(serviceAccount) {
 
 /**
  * Sends a data+notification push to a single device token.
- * Returns true on success, false on failure (logged, not thrown — a push
+ * Returns true on success, false on failure (logged, not thrown, a push
  * failure shouldn't break the signal-reporting flow).
  */
 export async function sendPush(token, { title, body, data = {} }, env) {

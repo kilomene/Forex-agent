@@ -321,7 +321,7 @@ def _iter_new_lines(conn, source, path):
 
 
 # ---------------------------------------------------------------------------
-# ingestion — journal
+# ingestion, journal
 # ---------------------------------------------------------------------------
 
 def _upsert_signal(conn, e, received_at=None):
@@ -632,7 +632,7 @@ def ingest_audit(conn, path=AUDIT_PATH):
 
 
 # ---------------------------------------------------------------------------
-# ingestion — MT5 files (broker side)
+# ingestion, MT5 files (broker side)
 # ---------------------------------------------------------------------------
 
 def ingest_trades_file(conn, path=TRADES_PATH):
@@ -873,7 +873,7 @@ def ingest_all(conn, files_dir=FILES_DIR, state_dir=STATE_DIR):
 
 
 # ---------------------------------------------------------------------------
-# query helpers — per-trade review and aggregates
+# query helpers, per-trade review and aggregates
 # ---------------------------------------------------------------------------
 
 def _row_to_dict(row):

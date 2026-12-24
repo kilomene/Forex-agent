@@ -9,7 +9,7 @@ truth) and verified with `scripts/gen_manifest.py --check`.
 
 - **Identity**: name, subsystem version, `contract_version` (bumped when a
   section is added/renamed/removed), platform (`linux`), description.
-- **Interfaces** — every command, path, and URL is real and executable in
+- **Interfaces**, every command, path, and URL is real and executable in
   a real install:
   - `mcp`: `python3 -m agent.mcp.server` (JSON-RPC 2.0 over stdio).
   - `cli`: `scripts/forex` with example invocations (`status --json`,
@@ -48,16 +48,16 @@ install result on stdout and always writes
 ```
 
 `status` is derived from real probes (`broker_status()`, config mode,
-kill-switch state, daemon supervisor) — never invented. Missing or
+kill-switch state, daemon supervisor), never invented. Missing or
 empty/whitespace-only broker credentials yield
 `{"status": "needs_credentials", "required": ["MT5_LOGIN", ...]}`.
 
-## Registration (generic — no vendor-specific files)
+## Registration (generic, no vendor-specific files)
 
 The manifest **is** the registration mechanism. There are deliberately no
 vendor-specific installer files (no `grok_install.py`, no
 `instinct_install.py`, nothing of the sort). The host agent consumes
 `agent/capabilities.json` and decides how to register the capability in
-its own runtime — e.g. adding the MCP command to its server list,
+its own runtime, e.g. adding the MCP command to its server list,
 wrapping the CLI, or pointing an HTTP client at the local API base URL.
 New hosts are supported by reading the contract, not by adding files here.

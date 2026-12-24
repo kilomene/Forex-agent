@@ -167,8 +167,8 @@ def test_close_without_pnl_figure_is_unknown():
     ])
     assert rep.classify_outcome(tr) == "unknown"
     assert "OUTCOME UNKNOWN" in md
-    assert "CLOSED — PROFIT" not in md
-    assert "CLOSED — LOSS" not in md
+    assert "CLOSED, PROFIT" not in md
+    assert "CLOSED, LOSS" not in md
 
 
 def test_unresolved_page_shows_not_recorded_not_invented():

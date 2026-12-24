@@ -59,12 +59,12 @@ def acquire_lock():
 WELCOME = (
     "Welcome to Nova Forex Signals.\n"
     "You'll now get live signal alerts from our demo MT5 system.\n\n"
-    "Demo signals for education only \u2014 not financial advice.\n"
+    "Demo signals for education only,  not financial advice.\n"
     "/stop to unsubscribe."
 )
-ALREADY = "You're already subscribed \u2014 signals will keep coming. /stop to unsubscribe."
+ALREADY = "You're already subscribed,  signals will keep coming. /stop to unsubscribe."
 BYE = "Unsubscribed. You won't get signal alerts anymore. /start to resubscribe."
-HELP = ("Nova Forex Signals \u2014 live demo MT5 alerts.\n"
+HELP = ("Nova Forex Signals,  live demo MT5 alerts.\n"
         "/start subscribe \u00b7 /stop unsubscribe \u00b7 /help this message")
 
 

@@ -1,7 +1,7 @@
 """Shared daemon plumbing: PID files, lifecycle, config/store/adapter access.
 
 Every daemon is a separate OS process running ``python3 -m daemon.<name>``.
-PID files live in ``$FOREX_AGENT_HOME/run/<name>.pid`` — the same files
+PID files live in ``$FOREX_AGENT_HOME/run/<name>.pid``, the same files
 ``forex.get_health`` and ``scripts/forex-daemons`` read.
 
 A daemon never imports another daemon. All cross-area access goes through

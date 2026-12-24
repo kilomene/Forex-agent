@@ -26,7 +26,7 @@ export function useAvailableCharts() {
   return { charts, loading, error, refresh: load };
 }
 
-const REFRESH_INTERVAL_MS = 60_000; // matches the bridge's own reporting cadence order of magnitude — no point polling faster than the data actually changes
+const REFRESH_INTERVAL_MS = 60_000; // matches the bridge's own reporting cadence order of magnitude, no point polling faster than the data actually changes
 
 export function useChartData(symbol: string | null, timeframe: string | null) {
   const [data, setData] = useState<ChartData | null>(null);

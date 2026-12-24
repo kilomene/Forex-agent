@@ -1,4 +1,4 @@
-# agent/ API_DEPS — cross-area dependencies
+# agent/ API_DEPS, cross-area dependencies
 
 Every import that `agent/` (event bus + tools) makes outside its own
 package lives behind `agent/tools/backend.py` (lazy, override-injectable
@@ -10,7 +10,7 @@ commit.
 Conventions enforced by tests:
 - `MetaTrader5` is never imported anywhere under `agent/` (AST test).
 - `agent/tools/trading.py` never imports the `broker` package at all
-  (AST test) — trade-affecting calls go through `core.execution` only.
+  (AST test), trade-affecting calls go through `core.execution` only.
 - Read-only tools may use the `BrokerAdapter`; nothing else in `agent/`
   touches it.
 
@@ -19,27 +19,26 @@ Conventions enforced by tests:
 Local SQLite. Used by the event bus (dual-write) and by tools for
 kill-switch latch / risk state / experience journal.
 
-- `Store(path=None)` — `path` defaults to `FOREX_AGENT_STORAGE` env or the
+- `Store(path=None)`, `path` defaults to `FOREX_AGENT_STORAGE` env or the
   standard data dir.
-- `enqueue_event(event: dict) -> int` — durable FIFO queue. The bus
+- `enqueue_event(event: dict) -> int`, durable FIFO queue. The bus
   `publish()` writes every validated event here. Drained by the
   health_monitor daemon via `dequeue_events(limit)` for Worker sync.
-- `dequeue_events(limit=100) -> list[dict]` — destructive read (sync side).
-- `journal_add(entry: dict) -> int` — the bus writes
+- `dequeue_events(limit=100) -> list[dict]`, destructive read (sync side).
+- `journal_add(entry: dict) -> int`, the bus writes
   `{"kind": "event", "payload": <event dict>}` here; `ExperienceStore`
   writes `{"kind": <experience kind>, "symbol", "direction", "outcome",
   "tags", "detail"}`.
 - `journal_query(limit=100, kind=None, symbol=None, direction=None,
-  outcome=None, since=None) -> list[dict]` — newest-first; each row gains
+  outcome=None, since=None) -> list[dict]`, newest-first; each row gains
   `_journal_id` and `_ts` (ISO-8601). The bus `poll()` reads
   `kind="event"`; `ExperienceStore.query` passes kind/symbol through.
-- `get_kill_switch() -> dict` — `{"engaged": bool, "source": str|None,
+- `get_kill_switch() -> dict`, `{"engaged": bool, "source": str|None,
   "ts": str|None}`. Source of truth for the latch.
 - `set_kill_switch(engaged: bool, source=None)`.
-- `get_risk_state() -> dict` / `set_risk_state(patch: dict)` — persisted
+- `get_risk_state() -> dict` / `set_risk_state(patch: dict)`, persisted
   risk-engine state (daily-loss baseline, loss streak).
-- `audit(record: dict) -> int|None` / `query_audit(limit=100, since=None)` —
-  used by the gateway for trade decisions (not called directly by agent/).
+- `audit(record: dict) -> int|None` / `query_audit(limit=100, since=None)`, used by the gateway for trade decisions (not called directly by agent/).
 
 ## broker (broker/__init__)
 
@@ -74,7 +73,7 @@ THE only path for trade-affecting calls. `backend.gateway()` builds one
 
 - `TradeRequest(signal_id, symbol, direction, stop_loss, take_profit,
   entry_price=None, volume=None, idempotency_key=None, source="agent",
-  requested_at=None)` — `signal_id`, `symbol`, `direction`, `stop_loss`,
+  requested_at=None)`, `signal_id`, `symbol`, `direction`, `stop_loss`,
   `take_profit` required; `idempotency_key`/`requested_at` auto-filled.
 - `ExecutionGateway.request_trade(req: TradeRequest) -> GatewayDecision`.
 - `GatewayDecision(approved, reason, reason_code, idempotency_key,
@@ -84,7 +83,7 @@ THE only path for trade-affecting calls. `backend.gateway()` builds one
   disengage(source="agent") -> {"engaged","source","ts"}`;
   `is_engaged() -> bool` (fails CLOSED); `state()`; `close_all()`.
   `engage()` emits `kill_switch.activated` via `core.events.emit`
-  (forwarded to the agent bus); disengage is silent — the agent tool
+  (forwarded to the agent bus); disengage is silent, the agent tool
   emits `kill_switch.cleared`.
 - **MISSING (execution builder)**: the gateway exposes NO `close_position`
   / `modify_position` API. `forex.close_position` and
@@ -94,7 +93,7 @@ THE only path for trade-affecting calls. `backend.gateway()` builds one
 
 ## core.risk (core.risk.engine)
 
-- `RiskManager(config: RiskConfig, store=None)` — constructed inside
+- `RiskManager(config: RiskConfig, store=None)`, constructed inside
   `backend.gateway()`; agent tools read standing state via
   `store.get_risk_state()`, not via the manager.
 - Constants `DRY_RUN_BLOCKED`, `KILL_SWITCH_ENGAGED` (reason codes).
@@ -102,7 +101,7 @@ THE only path for trade-affecting calls. `backend.gateway()` builds one
 ## core.indicators / core.market / core.smc / core.strategies / core.signals
 
 - `core.indicators`: `ema(values, period)`, `rsi(values, period=14)`,
-  `atr(highs, lows, closes, period=14)` — each returns a list aligned to
+  `atr(highs, lows, closes, period=14)`, each returns a list aligned to
   the input (leading `None`s); callers use the last element.
 - `core.market.Candle` dataclass `(time, open, high, low, close, volume)`
   with `.to_dict()/.from_dict()`.
@@ -124,7 +123,7 @@ THE only path for trade-affecting calls. `backend.gateway()` builds one
 
 ## core.events
 
-- `emit(event: dict)` — validates and forwards to
+- `emit(event: dict)`, validates and forwards to
   `agent.events.bus.publish`; falls back to an in-process queue when the
   bus is unavailable. This is how gateway/kill-switch events land in the
   agent journal.
@@ -147,8 +146,7 @@ THE only path for trade-affecting calls. `backend.gateway()` builds one
   `available:false`; a provider can be injected in tests via
   `backend.set_override("calendar_provider", provider)`.
 - `intelligence.ml.predict.get_ml_prediction(features=None, model=None)
-  -> {"available": False, "reason": "no trained model deployed"}` —
-  serving deliberately PARKED (no dataset/model); the agent passes it
+  -> {"available": False, "reason": "no trained model deployed"}`, serving deliberately PARKED (no dataset/model); the agent passes it
   through and never treats absence as a negative signal.
 
 ## Areas agent/ deliberately does NOT touch

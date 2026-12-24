@@ -1,4 +1,4 @@
-# Nova Autonomous Trader — Demo Stack
+# Nova Autonomous Trader, Demo Stack
 
 Observation stays observation. Trading lives in a **separate** stack that is
 **OFF by default** and can only be armed by the user.
@@ -69,7 +69,7 @@ Position sizing: `risk_amount = equity × risk_per_trade_pct / 100`;
 `volume = risk_amount / (sl_ticks × tick_value)`, rounded **down** to the
 broker's volume step, clamped to [min, max]. `sl_ticks = |entry − sl| / tick_size`.
 
-## Activation procedure (requires explicit user approval — never automatic)
+## Activation procedure (requires explicit user approval, never automatic)
 
 1. Verify the terminal is on the **demo** server (watchdog + executor refuse otherwise).
 2. Confirm `NovaTrader` is attached to a chart (any symbol) and `nova_symbol_specs.json` is fresh (check its `time` field; < 60 s old).
@@ -79,7 +79,7 @@ broker's volume step, clamped to [min, max]. `sl_ticks = |entry − sl| / tick_s
 
 ## Kill switch
 
-- Telegram: `/stop` (writes `0` to `run/trading_enabled`) — instant, no new trades.
+- Telegram: `/stop` (writes `0` to `run/trading_enabled`), instant, no new trades.
 - Shell: `echo 0 > ~/workspace/mt5/bridge/run/trading_enabled`
 - Resume: `/start` or `echo 1 > …` (config gates still apply).
 - Nuclear: detach NovaTrader from the chart / disable Algo Trading in MT5.
@@ -113,7 +113,7 @@ Journal event taxonomy: `signal.received`, `trade.decision`, `command.sent`,
 
 With `dry_run: true` (the default) the executor tails signals, runs every
 gate, computes the exact volume it *would* trade, journals `intended`
-decisions — and writes **zero** commands. Verify with:
+decisions, and writes **zero** commands. Verify with:
 `python3 -m pytest tests/test_trader.py -q`.
 
 ## What this stack never does

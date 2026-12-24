@@ -1,14 +1,12 @@
 """
 Risk guardrails. These run BEFORE any order reaches the broker, no
-exceptions. A signal passing the strategy just means the math fired —
-it says nothing about whether it's safe to execute right now.
+exceptions. A signal passing the strategy just means the math fired, it says nothing about whether it's safe to execute right now.
 
 This module (via the Execution Gateway) is the ONLY place that decides
-whether a trade actually executes. Not the agent, not any model —
-this code, and nothing upstream of it gets to skip these checks.
+whether a trade actually executes. Not the agent, not any model, this code, and nothing upstream of it gets to skip these checks.
 
 Three genuine holes from the original risk.py are fixed here:
-  (a) Daily-loss accounting is computed on EQUITY, not balance — open
+  (a) Daily-loss accounting is computed on EQUITY, not balance, open
       floating losses count. The original compared start-of-day balance
       to current balance, so the account could be deeply underwater on
       open positions while the "3% daily loss" gate still read 0%.
@@ -21,7 +19,7 @@ Three genuine holes from the original risk.py are fixed here:
       position on the account, so manual trades ate the bot's quota.
 
 Risk state (daily-loss baseline, loss-streak outcomes) is persisted to
-the local store — fixing the restart hole where both died with the
+the local store, fixing the restart hole where both died with the
 process. The store is injected; tests use a fake in-memory store.
 """
 
@@ -69,13 +67,13 @@ def _default_store():
     try:
         from storage.store import Store
     except ImportError:
-        logger.warning("storage.store unavailable — risk state is in-memory only (restart hole open).")
+        logger.warning("storage.store unavailable, risk state is in-memory only (restart hole open).")
         return None
     path = os.environ.get("FOREX_AGENT_DB")
     try:
         return Store(path) if path else Store()
     except Exception:
-        logger.exception("Could not open risk store — falling back to in-memory state.")
+        logger.exception("Could not open risk store, falling back to in-memory state.")
         return None
 
 
@@ -93,7 +91,7 @@ def calculate_position_size(
     amount regardless of how wide its stop is.
 
     Uses REAL broker-specified contract values (tick_value/tick_size from
-    adapter.symbols()) rather than a hardcoded forex pip formula — the
+    adapter.symbols()) rather than a hardcoded forex pip formula, the
     same sizing code stays correct across forex, metals, indices, and
     stocks. Ported from the original; the only change is taking a specs
     dict instead of the MT5 client, so it stays broker-agnostic and
@@ -134,7 +132,7 @@ def clamp_volume(volume: float, spec) -> float:
         raise BrokerError(
             INVALID_ORDER,
             f"Computed volume {volume:.4f} is below broker minimum "
-            f"{spec.volume_min} for {spec.name} — order rejected.",
+            f"{spec.volume_min} for {spec.name}, order rejected.",
         )
     return max(v, spec.volume_min)
 
@@ -162,7 +160,7 @@ class RiskManager:
             try:
                 return dict(self._store.get_risk_state())
             except Exception:
-                logger.exception("Risk store read failed — using in-memory state.")
+                logger.exception("Risk store read failed, using in-memory state.")
         return dict(self._mem_state)
 
     def _set_state(self, patch: dict) -> None:
@@ -171,7 +169,7 @@ class RiskManager:
             try:
                 self._store.set_risk_state(patch)
             except Exception:
-                logger.exception("Risk store write failed — state is memory-only this run.")
+                logger.exception("Risk store write failed, state is memory-only this run.")
 
     def _roll_day_if_needed(self, current_equity: float) -> float:
         """Returns the start-of-day equity, rolling the day when needed."""
@@ -185,7 +183,7 @@ class RiskManager:
 
     def sync_outcomes(self, outcomes: list) -> None:
         """Replaces the tracked outcome history with ground truth from
-        deal history (see core.performance) — called periodically, not
+        deal history (see core.performance), called periodically, not
         incrementally, so this reflects reality rather than accumulating
         drift. Persisted, so the circuit breaker survives restarts."""
         self._set_state({self._OUTCOMES_KEY: list(outcomes[-20:])})
@@ -208,15 +206,15 @@ class RiskManager:
         adapter: BrokerAdapter,
         kill_switch_engaged: bool = False,
     ) -> RiskCheckResult:
-        # Checked first, before anything else — this is the subsystem's
+        # Checked first, before anything else, this is the subsystem's
         # OWN independent confirmation that entries are allowed, not a
         # trust of whatever any agent or Worker already decided.
         if kill_switch_engaged:
-            return RiskCheckResult(False, "Kill switch is engaged — no new entries allowed",
+            return RiskCheckResult(False, "Kill switch is engaged, no new entries allowed",
                                    reason_code=KILL_SWITCH_ENGAGED)
 
         if self.config.require_stop_loss and not signal.stop_loss:
-            return RiskCheckResult(False, "Signal has no stop loss — rejected by policy",
+            return RiskCheckResult(False, "Signal has no stop loss, rejected by policy",
                                    reason_code=INVALID_ORDER)
 
         account = adapter.account_info()
@@ -232,7 +230,7 @@ class RiskManager:
                 reason_code=RISK_LIMIT_EXCEEDED,
             )
 
-        # HOLE (a) FIX: daily loss on EQUITY — floating losses count.
+        # HOLE (a) FIX: daily loss on EQUITY, floating losses count.
         daily_loss_pct = 0.0
         if start_equity > 0:
             daily_loss_pct = (start_equity - equity) / start_equity
@@ -245,13 +243,13 @@ class RiskManager:
             )
 
         # Circuit breaker: N consecutive losses halts new entries. Plain
-        # code, checked before every order — no agent or model overrides it.
+        # code, checked before every order, no agent or model overrides it.
         consecutive_losses = self._consecutive_losses()
         if consecutive_losses >= self.config.max_consecutive_losses:
             return RiskCheckResult(
                 False,
                 f"Circuit breaker: {consecutive_losses} consecutive losses "
-                f"(limit {self.config.max_consecutive_losses}) — halting new entries",
+                f"(limit {self.config.max_consecutive_losses}), halting new entries",
                 reason_code=RISK_LIMIT_EXCEEDED,
             )
 

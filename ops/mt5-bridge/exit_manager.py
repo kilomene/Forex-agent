@@ -4,8 +4,7 @@
 Evaluates exit policies per open BROKER position each cycle and emits
 exit commands through the normal nova_commands.jsonl command path (so the
 executor's identity lock and idempotency rules apply). A position is only
-treated as closed when the broker confirms it via a trade.closed event —
-this module never marks anything closed itself.
+treated as closed when the broker confirms it via a trade.closed event, this module never marks anything closed itself.
 
 Policies (all broker-confirmed):
   * trailing_stop       - once unrealized profit reaches +trigger_r R, lock in

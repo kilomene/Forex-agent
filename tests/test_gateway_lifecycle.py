@@ -12,7 +12,7 @@ Rules under test:
     unconfirmed submissions report their true state, never executed.
   * Every state transition is audit-logged (kind == "trade_state").
   * Kill switch blocks request_trade and modify_position; close_position
-    stays allowed (closing reduces risk — pinned by
+    stays allowed (closing reduces risk, pinned by
     test_close_allowed_while_kill_switch_engaged).
   * Direct adapter.submit_order/modify_order/close_position calls raise
     GATEWAY_BYPASS_ATTEMPTED outside the gateway's execution_scope.
@@ -422,10 +422,9 @@ def test_agent_tools_never_touch_broker_writes(monkeypatch):
     """Static check: no direct adapter write path exists in agent/tools.
 
     The sanctioned construction import (backend._build_adapter's lazy
-    broker.mt5.adapter import) is allowed; everything else — any
+    broker.mt5.adapter import) is allowed; everything else, any
     submit_order/modify_order/close_position call on an adapter-shaped
-    name, and any broker import in the tool module the agent invokes —
-    is forbidden.
+    name, and any broker import in the tool module the agent invokes, is forbidden.
     """
     tools_dir = Path(__file__).resolve().parents[1] / "agent" / "tools"
     write_attrs = {"submit_order", "modify_order", "close_position"}

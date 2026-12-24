@@ -1,5 +1,5 @@
 """
-Kill switch — idempotent latch, persisted, enforced below any agent layer.
+Kill switch, idempotent latch, persisted, enforced below any agent layer.
 
 Enforcement lives in the Execution Gateway (which checks
 is_engaged() on every request) and in core.risk (checked before every
@@ -51,7 +51,7 @@ class KillSwitch:
             try:
                 return dict(self._store.get_kill_switch())
             except Exception:
-                logger.exception("Kill-switch store read failed — failing closed.")
+                logger.exception("Kill-switch store read failed, failing closed.")
         return dict(self._mem)
 
     def is_engaged(self) -> bool:
@@ -64,7 +64,7 @@ class KillSwitch:
             try:
                 return bool(self._store.get_kill_switch().get("engaged", False))
             except Exception:
-                logger.exception("Kill-switch state unreadable — failing closed.")
+                logger.exception("Kill-switch state unreadable, failing closed.")
                 return True
         return bool(self._mem.get("engaged", False))
 
@@ -87,7 +87,7 @@ class KillSwitch:
                 self._store.set_kill_switch(engaged, source)
                 record = dict(self._store.get_kill_switch())
             except Exception:
-                logger.exception("Kill-switch store write failed — latch is memory-only.")
+                logger.exception("Kill-switch store write failed, latch is memory-only.")
         if engaged and initial:
             logger.warning("KILL SWITCH ENGAGED by %s", source)
             emit({"event": "kill_switch.activated", "ts": ts, "source": source})

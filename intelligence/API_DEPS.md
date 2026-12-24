@@ -1,4 +1,4 @@
-# API_DEPS — intelligence/
+# API_DEPS, intelligence/
 
 Cross-area imports made by `intelligence/` (owner: intelligence-builder).
 `intelligence/` never imports `broker`, `core.execution`, `MetaTrader5`, or any LLM.
@@ -9,7 +9,7 @@ Cross-area imports made by `intelligence/` (owner: intelligence-builder).
 | `from intelligence.reflections.outcome import compute_outcome` | `intelligence/experience/store.py::record_trade` | `compute_outcome(direction: str, entry_price: float, closed_price: float) -> "win" \| "loss" \| "breakeven"`. Same package area. |
 | `from intelligence.experience.store import ExperienceStore` | `intelligence/reflections/reflect.py::record_reflection` | `ExperienceStore.record_reflection_entry(reflection: dict) -> int`; `ExperienceStore(store)`; `query(...)`. Same package area. |
 | `from intelligence.ml import FEATURE_COLUMNS` | `backtesting/engine.py::extract_features` (function-local) | canonical 8-feature schema list (see backtesting/API_DEPS.md). |
-| strategy/signal shapes | `intelligence/correlation/knowledge.py::check_correlated_exposure` (called by core/risk + agent/tools) | `new_signal`: `{symbol: str, direction: "BUY"\|"SELL"}` (dict or object). `open_positions`: iterable of `{symbol, direction, status?}` — **must be the broker-reported open list** (`BrokerAdapter.positions()`), not a ledger; entries with non-`"open"` status are defensively skipped. |
+| strategy/signal shapes | `intelligence/correlation/knowledge.py::check_correlated_exposure` (called by core/risk + agent/tools) | `new_signal`: `{symbol: str, direction: "BUY"\|"SELL"}` (dict or object). `open_positions`: iterable of `{symbol, direction, status?}`, **must be the broker-reported open list** (`BrokerAdapter.positions()`), not a ledger; entries with non-`"open"` status are defensively skipped. |
 
 Consumers OF intelligence (for their API_DEPS):
 - `core/risk` → `intelligence.correlation.check_correlated_exposure` (correlation exposure limits; TARGET §3).

@@ -1,4 +1,4 @@
-# Kill Switch Source of Truth — 2026-09-23 trip
+# Kill Switch Source of Truth, 2026-09-23 trip
 
 ## Canonical record
 
@@ -22,7 +22,7 @@ The journal event `kill_switch.tripped` in `run/nova_journal.jsonl` is the
 |---------------------|-------|
 | 2026-09-23 21:00:39 | Last two positions closed broker-side: USDHKD ticket 10649170114 (-137.98), USDTRY ticket 10629297282 (-114.66). Executor log `journal linked trade.closed` lines. |
 | 2026-09-23 21:03:37 | T3 sweep observes 0 open positions, kill switch live. |
-| 2026-09-23 21:03:38 | `run/trading_enabled` written with `"0"` (file mtime 21:03:38.919 UTC — the physical ground truth of the halt). |
+| 2026-09-23 21:03:38 | `run/trading_enabled` written with `"0"` (file mtime 21:03:38.919 UTC, the physical ground truth of the halt). |
 | 2026-09-23 21:05:18 | `kill_switch.tripped` journaled by parent/main-agent (observed by T3), 1m40s after the file write. |
 | 2026-09-23 21:09:04 | T3 sweep log records `status=kill_switch_tripped_by_parent`. |
 
@@ -32,12 +32,12 @@ The journal event `kill_switch.tripped` in `run/nova_journal.jsonl` is the
 
 - **Journal note says "~21:03 PDT"** while the file mtime is 21:03:38 **UTC**.
   The journal `time` fields are UTC (a 21:05 PDT event would be in the
-  future at the time of writing — the trip was ~1.5h before the 15:36 PDT
+  future at the time of writing, the trip was ~1.5h before the 15:36 PDT
   audit). The note's "PDT" label is a labeling error; the correct reading
   is ~21:03 UTC (14:03 PDT). The file mtime (21:03:38 UTC) is ground truth.
-- **T3 sweep log line 101 says "journaled at 21:05:18 PDT"** — repeats the
+- **T3 sweep log line 101 says "journaled at 21:05:18 PDT"**, repeats the
   same mislabel; the journal timestamp is 21:05:18 UTC.
-- **Executor log has no kill entry after 21:00:39** — the executor never
+- **Executor log has no kill entry after 21:00:39**, the executor never
   journals the trip itself; it only sees the `trading_disabled` gate on
   the next signal (verified: USDHKD `skipped:trading_disabled` at 21:15:07).
 - **This was NOT a daily-loss breach trip.** T3 measured broker-day

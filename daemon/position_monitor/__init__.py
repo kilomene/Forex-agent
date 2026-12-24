@@ -1,4 +1,4 @@
-"""position_monitor — exit management for the bot's own positions.
+"""position_monitor, exit management for the bot's own positions.
 
 Every cycle runs ``core.positions.manage_open_positions`` over the
 broker's open positions:
@@ -7,7 +7,7 @@ broker's open positions:
   * on every close, core.positions emits ``position.closed`` and calls
     our on_close hook so the signal ledger is updated.
 
-Only positions with ``is_own`` are touched — anything the bot did not
+Only positions with ``is_own`` are touched, anything the bot did not
 open is left alone. Close/modify power for operator-initiated closes
 stays behind the execution gateway (forex.close_position); this daemon
 runs the *standing* exit policy, which is the one surface the original
@@ -53,7 +53,7 @@ class PositionMonitor(Daemon):
                            signal_id, reason, close_price)
 
         # execution_scope: the standing exit policy (breakeven/trailing/
-        # time-based closes — risk-reducing by construction, the automated
+        # time-based closes, risk-reducing by construction, the automated
         # safety surface, not discretionary trading) is an allowed writer
         # under the broker write-guard, alongside the execution gateway
         # and the kill-switch sweep. Agent-initiated closes/modifies still

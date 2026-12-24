@@ -1,5 +1,5 @@
 """
-MT5Adapter — implements BrokerAdapter against a local MT5 terminal
+MT5Adapter, implements BrokerAdapter against a local MT5 terminal
 or a remote MT5 gateway host.
 
 This is the ONLY place `import MetaTrader5` may appear in the whole
@@ -14,13 +14,13 @@ Transports (see broker/mt5/RUNTIME.md and gateway_contract.md):
   * LOCAL (default): direct MetaTrader5 calls. Only meaningful where a
     compatible runtime exists (Windows host + terminal, or a
     Wine-compatible runtime). On Linux without one, every operation
-    raises BrokerError(BROKER_UNAVAILABLE) — honest, never fake.
+    raises BrokerError(BROKER_UNAVAILABLE), honest, never fake.
   * REMOTE: when the MT5_GATEWAY_URL env var is set (token via
     MT5_GATEWAY_TOKEN), all operations route through
     broker/mt5/gateway.py's RemoteMT5GatewayTransport: a FIXED,
     authenticated operation set over HTTP. No arbitrary commands, ever.
 
-The BrokerAdapter method signatures are unchanged — the Forex core keeps
+The BrokerAdapter method signatures are unchanged, the Forex core keeps
 calling BrokerAdapter and never knows which transport is underneath.
 
 Graceful degradation: if the MetaTrader5 package is missing (Linux),
@@ -37,7 +37,7 @@ from typing import List, Optional
 
 try:
     import MetaTrader5 as mt5
-except ImportError:  # Linux / no terminal — degraded, not fatal
+except ImportError:  # Linux / no terminal, degraded, not fatal
     mt5 = None  # type: ignore[assignment]
 
 from broker import (
@@ -90,7 +90,7 @@ def _require_mt5():
         raise BrokerError(
             BROKER_UNAVAILABLE,
             "MetaTrader5 is not available on this machine: the MetaTrader5 "
-            "package is not installed (it ships Windows-only wheels — "
+            "package is not installed (it ships Windows-only wheels, "
             "'pip install MetaTrader5' on Linux does NOT create a working "
             "MT5 environment). Real MT5 needs a Windows host / "
             "Wine-compatible runtime with an MT5 terminal, or a remote "
@@ -151,7 +151,7 @@ class MT5Adapter(BrokerAdapter):
         if self._transport is None:  # pragma: no cover - internal guard
             raise BrokerError(CONFIG_INVALID, "No remote transport configured.")
         if not self._connected:
-            raise BrokerError(MT5_NOT_CONNECTED, "Not connected — call connect() first.")
+            raise BrokerError(MT5_NOT_CONNECTED, "Not connected, call connect() first.")
         return self._transport
 
     # -- lifecycle ------------------------------------------------------
@@ -200,7 +200,7 @@ class MT5Adapter(BrokerAdapter):
     def _ensure(self):
         m = _require_mt5()
         if not self._connected:
-            raise BrokerError(MT5_NOT_CONNECTED, "Not connected — call connect() first.")
+            raise BrokerError(MT5_NOT_CONNECTED, "Not connected, call connect() first.")
         return m
 
     # -- account ---------------------------------------------------------
@@ -213,7 +213,7 @@ class MT5Adapter(BrokerAdapter):
             raise BrokerError(MT5_NOT_CONNECTED, f"account_info() failed: {m.last_error()}")
         return AccountInfo(
             balance=float(info.balance),
-            equity=float(info.equity),  # the original only exposed balance — fixed
+            equity=float(info.equity),  # the original only exposed balance, fixed
             currency=info.currency or "",
             margin=float(info.margin),
             free_margin=float(info.free_margin),

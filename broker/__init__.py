@@ -1,5 +1,5 @@
 """
-Broker abstraction — the Windows containment vessel.
+Broker abstraction, the Windows containment vessel.
 
 BrokerAdapter is the ONLY seam through which core ever touches a broker.
 `import MetaTrader5` may appear only under broker/mt5/; everything else
@@ -17,7 +17,7 @@ Bot-identity convention (ported from mt5_shared.py): this bot's own
 positions/deals carry MAGIC_NUMBER and comments of the form
 'approved:{signal_id}'. Position counting and exposure math MUST filter
 on the magic number so manual/foreign positions never consume the bot's
-quota — one of the original risk.py holes.
+quota, one of the original risk.py holes.
 """
 
 import abc
@@ -84,7 +84,7 @@ def is_own_position(magic: Optional[int]) -> bool:
 @dataclass
 class AccountInfo:
     balance: float
-    equity: float  # balance AND equity — daily-loss math uses equity
+    equity: float  # balance AND equity, daily-loss math uses equity
     currency: str = ""
     margin: float = 0.0
     free_margin: float = 0.0
@@ -180,7 +180,7 @@ class OrderRequest:
 @dataclass
 class OrderResult:
     """Broker-confirmed fill. submit_order() returns this ONLY after the
-    broker confirms the trade — never a provisional/local fill."""
+    broker confirms the trade, never a provisional/local fill."""
     ticket: int
     symbol: str
     direction: str
@@ -221,7 +221,7 @@ class BrokerHealth:
 # ---------------------------------------------------------------------------
 
 class BrokerAdapter(abc.ABC):
-    """Pure interface — no broker imports here, ever."""
+    """Pure interface, no broker imports here, ever."""
 
     @abc.abstractmethod
     def connect(self, creds: dict) -> None:
@@ -241,8 +241,8 @@ class BrokerAdapter(abc.ABC):
 
     @abc.abstractmethod
     def candles(self, symbol: str, timeframe: str, count: int = 200) -> List[Candle]:
-        """CLOSED candles only, oldest -> newest. The adapter — not the
-        caller — is responsible for excluding the forming candle."""
+        """CLOSED candles only, oldest -> newest. The adapter, not the
+        caller, is responsible for excluding the forming candle."""
 
     @abc.abstractmethod
     def positions(self) -> List[Position]:

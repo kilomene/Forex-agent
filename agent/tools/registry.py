@@ -173,7 +173,7 @@ CAPABILITIES: Dict[str, Dict[str, object]] = {
                        "gateway (audit-logged; broker-confirmed close price "
                        "returned). Allowed even while the kill switch is "
                        "engaged (closing reduces risk). Repeating a request_id "
-                       "returns the original result — never a second close.",
+                       "returns the original result, never a second close.",
         "input_schema": _schema({
             "ticket": {"type": "string"},
             "request_id": {"type": "string"},
@@ -185,7 +185,7 @@ CAPABILITIES: Dict[str, Dict[str, object]] = {
                        "gateway. Mandatory SL is enforced (tighten only, never "
                        "loosen or remove). Blocked while the kill switch is "
                        "engaged. Repeating a request_id returns the original "
-                       "result — never a second modify.",
+                       "result, never a second modify.",
         "input_schema": _schema({
             "ticket": {"type": "string"},
             "stop_loss": {"type": "number"},

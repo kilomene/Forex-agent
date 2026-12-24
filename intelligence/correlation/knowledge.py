@@ -1,4 +1,4 @@
-"""Static forex domain knowledge — the CANONICAL Python port of the Worker's
+"""Static forex domain knowledge, the CANONICAL Python port of the Worker's
 `src/agent/knowledge.js` (which is being removed). Other areas import from
 here; nothing here is duplicated elsewhere.
 
@@ -7,7 +7,7 @@ reference table, and the deterministic correlated-exposure rule. What this
 is NOT: live-computed data. Session times are fixed UTC windows (they don't
 track DST edge cases perfectly); correlations are commonly-cited long-run
 approximations, not a rolling statistic off the price feed. A future upgrade
-path is computing correlation from actual candle data — this static table
+path is computing correlation from actual candle data, this static table
 must never be presented as equivalent to that.
 
 Consumers: core/risk (correlation exposure limits), agent/tools
@@ -42,16 +42,16 @@ def current_session_info(now=None) -> dict:
 
     if overlaps:
         note = (
-            f"{', '.join(overlaps)} overlap — typically the highest liquidity "
+            f"{', '.join(overlaps)} overlap, typically the highest liquidity "
             "and volatility window"
         )
     elif not active:
         note = (
-            "Outside major session hours — typically thin liquidity, wider "
+            "Outside major session hours, typically thin liquidity, wider "
             "spreads, less reliable moves"
         )
     else:
-        note = f"Only {', '.join(active)} session active — moderate liquidity"
+        note = f"Only {', '.join(active)} session active, moderate liquidity"
 
     return {
         "utc_hour": hour,
@@ -106,7 +106,7 @@ def check_correlated_exposure(new_signal, open_positions) -> list:
     Double-counting guard: ONLY positions the broker reports as open count.
     The caller MUST pass the current open-position list (e.g. from
     `BrokerAdapter.positions()`), not a ledger of "executed, assumed open"
-    signals — that assumption was a known weakness of the original
+    signals, that assumption was a known weakness of the original
     `memory.js` (`getActiveExposure`) and is fixed by construction here.
     Defensively, any position explicitly marked with a non-"open" status
     is skipped rather than counted.
@@ -135,7 +135,7 @@ def check_correlated_exposure(new_signal, open_positions) -> list:
             pos_sym = _field(pos, "symbol")
             flags.append(
                 f"Correlated exposure: open {pos_dir} {pos_sym} position is "
-                f"{relation}ly correlated with this {direction} {symbol} signal — "
+                f"{relation}ly correlated with this {direction} {symbol} signal, "
                 "this may be effectively doubling the same directional bet "
                 "rather than diversifying."
             )

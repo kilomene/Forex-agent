@@ -153,19 +153,18 @@ def forex_get_risk(symbol: Optional[str] = None, direction: Optional[str] = None
     arguments it returns the standing risk state; with symbol/lot_size/
     stop_loss_distance it also computes the dollar risk of the hypothetical
     trade. Correlation flags use intelligence.correlation (the real port of
-    knowledge.js) against the broker's live open positions — never an
+    knowledge.js) against the broker's live open positions, never an
     "executed, assumed open" ledger.
     """
     result: Dict[str, Any] = {"ok": True}
 
-    # Kill-switch latch (local, authoritative — storage, not the cloud).
+    # Kill-switch latch (local, authoritative, storage, not the cloud).
     ks = _kill_switch_state()
     result["kill_switch_engaged"] = ks.get("engaged")
     if ks.get("source"):
         result["kill_switch_source"] = ks["source"]
 
-    # Persisted risk-engine state (daily-loss baseline, loss streak —
-    # survives restarts, unlike the original in-memory risk.py).
+    # Persisted risk-engine state (daily-loss baseline, loss streak, # survives restarts, unlike the original in-memory risk.py).
     try:
         result["risk_state"] = backend.store().get_risk_state() or {}
     except Exception as exc:
@@ -214,7 +213,7 @@ def forex_get_performance(lookback_days: int = 30) -> dict:
     """Real track record: win rate, profit factor, net P/L.
 
     Port of get_performance_stats. Computed live from actual broker deal
-    history via core.performance.compute_performance — ground truth, not
+    history via core.performance.compute_performance, ground truth, not
     vibes. With no closed own-trades in the window it says so honestly
     (total_closed_trades: 0) instead of inventing numbers.
     """

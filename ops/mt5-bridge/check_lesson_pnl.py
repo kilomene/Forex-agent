@@ -51,7 +51,7 @@ _PNL_PATTERNS = [
     ),
     re.compile(r"->\s*\(?(-?\$?[\d,]*\.\d{1,2})\)?(?!\d)"),
     re.compile(r"\(\s*(-\$(?:[\d,]+\.\d{2}))"),
-    # "Stopped out ... for -$107.34" / "for +$192.04" — in these lessons a
+    # "Stopped out ... for -$107.34" / "for +$192.04", in these lessons a
     # signed figure after "for" is always the realized close P&L.
     re.compile(r"\bfor\s+([+-]\$?[\d,]+\.\d{2})", re.I),
 ]

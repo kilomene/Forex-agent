@@ -13,7 +13,7 @@ backtest_dataset.csv --output model.json
 Design notes kept from the original:
 - TIME-BASED train/test split (no shuffle): training on post-test rows
   would be lookahead bias by another name.
-- "timeout" rows are dropped (ambiguous outcome — neither win nor loss).
+- "timeout" rows are dropped (ambiguous outcome, neither win nor loss).
 - Warns below MIN_VIABLE_ROWS and when AUC ≈ 0.5 (noise, not signal).
 """
 
@@ -40,7 +40,7 @@ try:
 
     _HEAVY_DEPS_AVAILABLE = True
     _HEAVY_DEPS_ERROR = None
-except ImportError as exc:  # optional deps — module must still import
+except ImportError as exc:  # optional deps, module must still import
     _HEAVY_DEPS_AVAILABLE = False
     _HEAVY_DEPS_ERROR = exc
 
@@ -63,14 +63,14 @@ def load_dataset(csv_path: str):
     _require_deps()
     df = pd.read_csv(csv_path)
     if df.empty:
-        raise ValueError(f"Dataset is empty: {csv_path} — nothing to train on.")
+        raise ValueError(f"Dataset is empty: {csv_path}, nothing to train on.")
     missing = [c for c in FEATURE_COLUMNS + ["outcome", "candle_time"] if c not in df.columns]
     if missing:
         raise ValueError(f"Dataset {csv_path} is missing columns: {missing}")
     df = df.sort_values("candle_time")  # chronological order, required for the split
 
     # Timeouts are ambiguous by construction (neither SL nor TP resolved
-    # within the lookahead window) — training on them as either class
+    # within the lookahead window), training on them as either class
     # would teach the model a fake pattern. Dropping them is the honest
     # choice, not a data-cleaning nicety.
     before = len(df)
@@ -95,7 +95,7 @@ def train(csv_path: str, output_model_path: str, test_fraction: float = 0.2) -> 
 
     if len(df) < MIN_VIABLE_ROWS:
         logger.warning(
-            "Only %d labeled rows (win/loss, timeouts excluded) — below the %d-row "
+            "Only %d labeled rows (win/loss, timeouts excluded), below the %d-row "
             "guideline for a stable model. Training will proceed, but treat the "
             "result as exploratory, not production-ready.",
             len(df), MIN_VIABLE_ROWS,
@@ -139,7 +139,7 @@ def train(csv_path: str, output_model_path: str, test_fraction: float = 0.2) -> 
     logger.info("Test metrics: %s", json.dumps(metrics, indent=2))
     if metrics["auc"] is not None and metrics["auc"] < 0.55:
         logger.warning(
-            "AUC of %.2f is close to random (0.50) — this model likely isn't finding "
+            "AUC of %.2f is close to random (0.50), this model likely isn't finding "
             "real signal yet. More data or better features are the honest next step, "
             "not shipping this as-is.",
             metrics["auc"],

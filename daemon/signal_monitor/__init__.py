@@ -1,4 +1,4 @@
-"""signal_monitor — deterministic signal detection.
+"""signal_monitor, deterministic signal detection.
 
 Every cycle:
   1. Poll the local event journal for ``market.candle_closed`` events
@@ -6,7 +6,7 @@ Every cycle:
   2. For each new closed candle: fetch a full candle window and run
      EmaRsiStrategy.evaluate (pure TA, no broker side effects).
   3. On a fresh trigger: emit ``signal.detected`` with a deterministic
-     signal_id ``sig:<SYMBOL>:<TF>:<candle_time>`` (deduped — the same
+     signal_id ``sig:<SYMBOL>:<TF>:<candle_time>`` (deduped, the same
      candle never emits twice, even across restarts).
 
 This daemon NEVER trades. It only detects and announces. The agent

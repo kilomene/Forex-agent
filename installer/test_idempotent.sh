@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# test_idempotent.sh — proves installer/install.sh is idempotent.
+# test_idempotent.sh, proves installer/install.sh is idempotent.
 #
 #   installer/test_idempotent.sh
 #

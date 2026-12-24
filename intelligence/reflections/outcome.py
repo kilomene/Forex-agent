@@ -1,8 +1,8 @@
 """Outcome arithmetic for closed trades.
 
 Canonical Python port of `computeOutcome` from the Worker's
-`src/agent/reflect.js`. Pure math — win/loss/breakeven from entry vs close
-price and direction — not opinion. No LLM, no I/O.
+`src/agent/reflect.js`. Pure math, win/loss/breakeven from entry vs close
+price and direction, not opinion. No LLM, no I/O.
 """
 
 

@@ -1,10 +1,10 @@
 """
-Performance review + cost tracking — ported from the original bridge's
+Performance review + cost tracking, ported from the original bridge's
 performance_review.py and cost_tracking.py, now behind BrokerAdapter
 (no direct MetaTrader5).
 
 Self-performance review uses the broker's own deal history as ground
-truth — not a status approximation. Deal history returns every actual
+truth, not a status approximation. Deal history returns every actual
 closed deal on the account, including real profit/loss, which is the
 only honest source for "how has this bot actually performed."
 
@@ -55,7 +55,7 @@ def get_recent_outcomes(adapter: BrokerAdapter, limit: int = 20,
                         lookback_days: int = 14) -> List[bool]:
     """Most recent `limit` trade outcomes (True=won, False=loss/breakeven)
     in chronological order, straight from the broker's real deal history.
-    This feeds the risk manager's consecutive-loss circuit breaker — using
+    This feeds the risk manager's consecutive-loss circuit breaker, using
     actual account history means it reflects every kind of close (SL hit,
     TP hit, manual close, time-exit), not just closes the bot triggered
     itself."""
@@ -68,7 +68,7 @@ def get_recent_outcomes(adapter: BrokerAdapter, limit: int = 20,
 def compute_performance(adapter: BrokerAdapter,
                         lookback_days: int = 30) -> PerformanceSnapshot:
     """Honest statistics from real closed-deal history. Only "OUT" deals
-    count toward win/loss — entry deals have profit=0 by definition and
+    count toward win/loss, entry deals have profit=0 by definition and
     would otherwise dilute the stats."""
     to = datetime.now(timezone.utc)
     from_ = to - timedelta(days=lookback_days)
@@ -79,7 +79,7 @@ def compute_performance(adapter: BrokerAdapter,
 
     # Commission is commonly charged on BOTH the entry and exit deal, and
     # swap accrues as its own separate deals the longer a position stays
-    # open — summing only exit_deals here would undercount real cost.
+    # open, summing only exit_deals here would undercount real cost.
     # This uses every deal for our magic number in the window, not just
     # the exit-side subset used for win/loss stats above.
     all_our_deals = [d for d in deals if is_own_position(d.magic)]
@@ -129,14 +129,14 @@ def snapshot_to_dict(snapshot: PerformanceSnapshot) -> dict:
 
 def get_position_costs(adapter: BrokerAdapter,
                        position_id: int) -> Optional[Dict[str, float]]:
-    """Real trade costs from the broker's deal history — not estimated.
+    """Real trade costs from the broker's deal history, not estimated.
 
     Returns {"commission": float, "swap": float} summed across every deal
     belonging to this position (the deal that opened it AND the deal(s)
-    that closed it — commission is often charged on both sides, and swap
+    that closed it, commission is often charged on both sides, and swap
     accrues the longer a position stays open).
 
-    Returns None if no matching deals are found — callers should treat
+    Returns None if no matching deals are found, callers should treat
     this as "cost data not available yet" rather than assuming zero cost,
     since deals can take a moment to appear in history right after a
     close is confirmed.

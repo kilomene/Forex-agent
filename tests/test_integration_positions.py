@@ -2,7 +2,7 @@
 
 Covers the seam the interface-builder honestly flagged DEPENDENCY_UNAVAILABLE:
 forex.close_position and forex.modify_position now route through the
-ExecutionGateway — never the adapter directly.
+ExecutionGateway, never the adapter directly.
 """
 from datetime import datetime, timezone
 
@@ -85,7 +85,7 @@ def test_close_allowed_while_kill_switch_engaged():
     gw, store = _gateway()
     gw.kill_switch.engage("agent")
     r = gw.close_position(111, source="agent")
-    assert r["ok"] is True  # closing reduces risk — never blocked
+    assert r["ok"] is True  # closing reduces risk, never blocked
 
 
 def test_modify_sl_tighten_ok():

@@ -2,15 +2,15 @@
  * Best-effort per-client rate limiting, in-memory per Worker isolate.
  *
  * Fixed-window counters: each (key, limit) pair gets `limit` requests per
- * 60-second window. This is NOT a distributed limiter — isolates keep
+ * 60-second window. This is NOT a distributed limiter, isolates keep
  * their own counters, so it bounds abusive clients rather than enforcing
  * a hard global cap. For strict global limits, add a Cloudflare dashboard
  * rate-limiting rule on top (see wrangler.toml comments).
  *
  * Defaults are overridable via Worker vars/secrets:
- *   RATE_LIMIT_GENERAL_PER_MIN  (default 120 — all routes, per client)
- *   RATE_LIMIT_INGEST_PER_MIN   (default 30  — POST /signals, per client)
- *   RATE_LIMIT_AUTH_FAIL_PER_MIN(default 20  — failed auth attempts, per IP)
+ *   RATE_LIMIT_GENERAL_PER_MIN  (default 120, all routes, per client)
+ *   RATE_LIMIT_INGEST_PER_MIN   (default 30, POST /signals, per client)
+ *   RATE_LIMIT_AUTH_FAIL_PER_MIN(default 20, failed auth attempts, per IP)
  */
 
 const buckets = new Map();

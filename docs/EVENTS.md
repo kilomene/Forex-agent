@@ -2,7 +2,7 @@
 
 The subsystem pushes structured events to the agent over a localhost
 Server-Sent Events stream, backed by a persistent delivery journal. The
-agent never has to poll "do we have a signal?" — but a poll fallback
+agent never has to poll "do we have a signal?", but a poll fallback
 exists for clients that can't hold an SSE connection.
 
 ## Endpoint
@@ -11,7 +11,7 @@ exists for clients that can't hold an SSE connection.
 GET http://127.0.0.1:8765/events
 ```
 
-`127.0.0.1` **only** — the loopback bind is the access control; there is
+`127.0.0.1` **only**, the loopback bind is the access control; there is
 no auth. Never expose this port beyond the host. Default port 8765,
 overridable with `FOREX_API_PORT`. Stdlib `ThreadingHTTPServer`, no new
 dependencies.
@@ -21,7 +21,7 @@ Content negotiation on `GET /events`:
 | `Accept` header | Response |
 |---|---|
 | contains `text/event-stream` | **SSE push stream** (`Content-Type: text/event-stream`) |
-| anything else (or absent) | JSON poll of the event log — unchanged legacy behavior |
+| anything else (or absent) | JSON poll of the event log, unchanged legacy behavior |
 
 (`EventSource` in browsers sends `Accept: text/event-stream`
 automatically.)
@@ -37,11 +37,11 @@ data: {"event_id":"evt_9f3a...","event":"signal.detected","severity":"NOTICE","t
 
 ```
 
-- `id:` — the unique `event_id`. Native SSE `Last-Event-ID` support and
+- `id:`, the unique `event_id`. Native SSE `Last-Event-ID` support and
   the client-side dedup key.
-- `event:` — the dotted event type (`signal.detected`, `trade.executed`,
+- `event:`, the dotted event type (`signal.detected`, `trade.executed`,
   …).
-- `data:` — one JSON line: `event_id`, `event`, `severity`, `timestamp`
+- `data:`, one JSON line: `event_id`, `event`, `severity`, `timestamp`
   (the event's `ts`), and `payload` (the full normalized event).
 
 Keep-alive: the server sends `: ping` comment lines every 15 s while
@@ -58,7 +58,7 @@ GET /events  (Accept: text/event-stream)
 
 On connect the server replays **every event journaled after
 `resume_from`, oldest first**, then streams live events. Use this after a
-reconnect: keep the last `id:` you processed and resume from it — no
+reconnect: keep the last `id:` you processed and resume from it, no
 missed events, no gaps.
 
 - `resume_from` naming an **unknown** `event_id` → HTTP 400
@@ -81,7 +81,7 @@ Acknowledges receipt. **Cumulative**: the named event and every event
 journaled at/before it are marked delivered (`acked=1` in the journal).
 Unknown `ack` id → HTTP 400.
 
-Ack is a delivery marker only — it does **not** filter replays. A replay
+Ack is a delivery marker only, it does **not** filter replays. A replay
 may still return acked events (e.g. after a reconnect); the agent dedups
 on `event_id`, which is unique per event (`evt_` + uuid4 hex). A
 retried publish carrying an already-seen `event_id` is ignored by the
@@ -100,7 +100,7 @@ GET /events/latest?since=evt_<id>&limit=50
   Unknown id → HTTP 400.
 - no `since` → the newest `limit` events (default 50), chronological.
 - Response: `{"ok": true, "count": N, "events": [...],
-  "last_event_id": "evt_..."}` — store `last_event_id` as your resume
+  "last_event_id": "evt_..."}`, store `last_event_id` as your resume
   cursor.
 
 CLI equivalents (same journal, same ordering):
@@ -124,7 +124,7 @@ otherwise it is mapped from the event type:
 | `trade.rejected` | WARNING |
 | `position.closed`, `position.modified` | NOTICE |
 | `position.external_close` | WARNING |
-| `risk.blocked` | WARNING — **CRITICAL when the reason is the daily-loss limit** |
+| `risk.blocked` | WARNING, **CRITICAL when the reason is the daily-loss limit** |
 | `kill_switch.activated` | CRITICAL |
 | `kill_switch.cleared` | NOTICE |
 | `broker.connected` | INFO |
@@ -144,7 +144,7 @@ otherwise it is mapped from the event type:
 ## Reconnect behavior
 
 1. Client disconnects (network, restart). It kept the last processed
-   `id:` — say `evt_A`.
+   `id:`, say `evt_A`.
 2. Reconnect: `GET /events` with `Accept: text/event-stream` and
    `?resume_from=evt_A[&ack=evt_A]`.
 3. Server replays everything after `evt_A` in journal order, then
@@ -154,8 +154,7 @@ otherwise it is mapped from the event type:
 ## Where events come from
 
 Daemons (`signal_monitor`, `health_monitor`, `market_monitor`, …) and the
-execution path publish via `agent.events.bus.publish`, which writes —
-atomically per publish — to the durable FIFO queue, the pollable log,
+execution path publish via `agent.events.bus.publish`, which writes, atomically per publish, to the durable FIFO queue, the pollable log,
 **and** the delivery journal (`storage.event_journal` table). The SSE
 stream tails that journal, so a subscriber receives daemon-published
 events even though daemons run in separate processes. All readers must
@@ -167,7 +166,7 @@ use the same storage file (`FOREX_AGENT_STORAGE`, default
 - Localhost bind only; no secrets are ever placed in events or logs
   (event payloads carry market/trade/risk facts, never credentials).
 - The SSE stream holds one server thread per connection (stdlib
-  `ThreadingHTTPServer`) — sized for a handful of local agent
+  `ThreadingHTTPServer`), sized for a handful of local agent
   subscribers, not for many concurrent streams.
 - `GET /events` without the SSE `Accept` header keeps the legacy JSON
   poll behavior byte-for-byte.

@@ -14,7 +14,7 @@ RISK BOUNDARY (non-negotiable, restated from experience/store.py):
 a reflection record is advisory. It never modifies risk parameters, never
 touches the kill switch, never approves or blocks a trade. Deterministic
 risk controls live in core/risk + core/execution and do not read the
-journal. Nothing in this module can weaken them — there is no code path
+journal. Nothing in this module can weaken them, there is no code path
 from here to there.
 """
 
@@ -62,7 +62,7 @@ def record_reflection(
       take_profit, candle_time, trigger, strategy (any subset ok).
     Returns the stored reflection dict. `reflection_text`, when supplied
     (e.g. written by the external agent), is stored verbatim as the agent's
-    own review; when absent the record notes the review is pending — the
+    own review; when absent the record notes the review is pending, the
     subsystem never invents one.
     """
     direction = _field(signal, "direction")
@@ -90,7 +90,7 @@ def record_reflection(
         "performance": performance,
         "reflection_text": reflection_text
         if reflection_text is not None
-        else "No agent review recorded yet — pending external-agent reflection.",
+        else "No agent review recorded yet, pending external-agent reflection.",
     }
     experience.record_reflection_entry(record)
     return record

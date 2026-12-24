@@ -3,7 +3,7 @@
 FakeStore implements the REAL storage.Store surface (enqueue_event /
 dequeue_events / journal_add / journal_query) in memory, so these tests
 verify the bus against the exact contract the storage builder documented
-in storage/API_DEPS.md — without touching the real database.
+in storage/API_DEPS.md, without touching the real database.
 
 Covers: schema validation rejects malformed events; publish dual-writes
 (queue + pollable log); poll is non-destructive and chronological;

@@ -5,12 +5,12 @@ CLOSED-CANDLE CONTRACT (repaint fix):
     The final candle in the input list is ALWAYS treated as forming and
     EXCLUDED from signal logic. A cross is only evaluated on the last two
     CLOSED candles. This fixes the original bridge's repaint bug, where
-    evaluate() indexed candles[-1] — the still-forming candle from
-    copy_rates_from_pos — so a signal could appear and vanish intra-candle
+    evaluate() indexed candles[-1], the still-forming candle from
+    copy_rates_from_pos, so a signal could appear and vanish intra-candle
     and the Worker could be notified of crosses that never confirmed.
 
     Callers: pass the raw feed; the strategy drops the forming candle
-    itself (defense in depth — BrokerAdapter.candles() already returns
+    itself (defense in depth, BrokerAdapter.candles() already returns
     closed-only, so adapter-fed callers lose nothing).
 """
 
@@ -84,7 +84,7 @@ class EmaRsiStrategy(Strategy):
         rsi_s = rsi_series(closes, cfg.rsi_period)
         atr_s = atr_series(highs, lows, closes, cfg.atr_period)
 
-        # Last two FULLY CLOSED candles — i/j index the closed window,
+        # Last two FULLY CLOSED candles, i/j index the closed window,
         # so closed[-1] is the last confirmed candle, never forming.
         i, prev_i = -1, -2
 

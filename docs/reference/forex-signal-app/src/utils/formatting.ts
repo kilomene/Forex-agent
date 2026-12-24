@@ -15,14 +15,14 @@ export function formatPips(entry: number, target: number, symbol: string): strin
   return `${Math.round(pipDistance(entry, target, symbol))} pips`;
 }
 
-/** Spread is already a raw price-unit difference (ask - bid), not two price points — reuses the same pip-size logic as formatPips. */
+/** Spread is already a raw price-unit difference (ask - bid), not two price points, reuses the same pip-size logic as formatPips. */
 export function formatSpread(spreadPriceUnits: number, symbol: string): string {
   const pipSize = symbol.includes('JPY') ? 0.01 : 0.0001;
   const pips = spreadPriceUnits / pipSize;
   return `${pips.toFixed(1)} pips`;
 }
 
-/** Reward:risk ratio from entry/stop/target — a quick quality signal on any setup. */
+/** Reward:risk ratio from entry/stop/target, a quick quality signal on any setup. */
 export function riskRewardRatio(entry: number, stopLoss: number, takeProfit: number): number {
   const risk = Math.abs(entry - stopLoss);
   const reward = Math.abs(takeProfit - entry);

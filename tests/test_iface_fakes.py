@@ -1,7 +1,7 @@
 """Test fakes for interface tests.
 
 FakeBroker: a real BrokerAdapter subclass returning deterministic synthetic
-data. Its trade-affecting methods RAISE if called — proving agent/tools
+data. Its trade-affecting methods RAISE if called, proving agent/tools
 never touches the adapter for trades (all trading goes through the
 gateway). FakeGateway: mirrors the REAL core.execution.ExecutionGateway
 interface (request_trade(TradeRequest) -> GatewayDecision, .kill_switch
@@ -150,7 +150,7 @@ class FakeGateway:
         self.calls.append(req)
         if self.kill_switch.is_engaged():
             return GatewayDecision(
-                approved=False, reason="Kill switch is engaged — no new entries allowed",
+                approved=False, reason="Kill switch is engaged, no new entries allowed",
                 reason_code="KILL_SWITCH_ENGAGED", idempotency_key=req.idempotency_key)
         if not self.live:
             return GatewayDecision(

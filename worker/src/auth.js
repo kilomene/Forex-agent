@@ -2,8 +2,7 @@
  * Per-client credential authentication.
  *
  * Replaces the original single shared secret (env.WORKER_API_KEY).
- * Clients are provisioned records in the `api_clients` D1 table —
- * each has a `client_id` and a secret whose SHA-256 hash is stored
+ * Clients are provisioned records in the `api_clients` D1 table, * each has a `client_id` and a secret whose SHA-256 hash is stored
  * (never the raw secret). Revoked clients are rejected.
  *
  * Credential format on the wire (choose one):
@@ -16,7 +15,7 @@
  *
  * Provisioning/rotation/revocation: see docs/SECURITY.md and
  * scripts/provision-client.mjs. The deploy-time env WORKER_API_KEY no
- * longer exists — any request still sending it is rejected (401).
+ * longer exists, any request still sending it is rejected (401).
  */
 
 import { getApiClient, touchApiClient } from './db.js';
@@ -71,7 +70,7 @@ function parseCredentials(request) {
 /**
  * Returns { ok: true, client_id } on success, or { ok: false } on any
  * failure (missing header, unknown client, revoked client, bad secret).
- * Never reveals which part failed — all failures look identical.
+ * Never reveals which part failed, all failures look identical.
  */
 export async function authenticate(request, db) {
   const creds = parseCredentials(request);

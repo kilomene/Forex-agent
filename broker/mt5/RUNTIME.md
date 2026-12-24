@@ -11,13 +11,13 @@ environment.** The `MetaTrader5` Python package ships Windows-only wheels;
 on Linux the import fails outright, and even where the import succeeds
 there is no terminal behind it unless you provide one (see below). Any
 broker operation in that state raises `BrokerError(BROKER_UNAVAILABLE)`
-with an explanatory message — never fake data, never a silent simulation.
+with an explanatory message, never fake data, never a silent simulation.
 
 ## What real MT5 requires
 
 Exactly one of the following must be true:
 
-### A. Local runtime — Windows host (supported)
+### A. Local runtime, Windows host (supported)
 - A Windows machine with the official MetaTrader 5 terminal installed
   (`terminal64.exe`), logged in to a broker account (demo or live).
 - The `MetaTrader5` package installed in the same Python environment.
@@ -28,7 +28,7 @@ Exactly one of the following must be true:
 This is the only configuration where `MT5Adapter` talks to the terminal
 directly (the "local gateway" path in `broker/mt5/adapter.py`).
 
-### B. Local runtime — Wine-compatible runtime (best effort, not supported)
+### B. Local runtime, Wine-compatible runtime (best effort, not supported)
 - MT5 terminal running under Wine (or equivalent), with the Python
   environment able to `import MetaTrader5` and reach that terminal.
 - Works in practice for some setups; not tested or supported here.
@@ -41,11 +41,11 @@ directly (the "local gateway" path in `broker/mt5/adapter.py`).
   operation contract in `broker/mt5/gateway_contract.md`:
   fixed endpoints under `/api/v1/`, bearer-token auth, JSON envelopes.
 - The Linux agent host sets:
-  - `MT5_GATEWAY_URL` — e.g. `https://mt5-gateway.example.com`
-  - `MT5_GATEWAY_TOKEN` — bearer token (required; the client refuses to
+  - `MT5_GATEWAY_URL`, e.g. `https://mt5-gateway.example.com`
+  - `MT5_GATEWAY_TOKEN`, bearer token (required; the client refuses to
     run a remote gateway unauthenticated)
 - `MT5Adapter` then routes every operation through
-  `RemoteMT5GatewayTransport`. The Forex core does not change — it keeps
+  `RemoteMT5GatewayTransport`. The Forex core does not change, it keeps
   calling the same `BrokerAdapter` methods.
 
 ## What happens without any of the above
@@ -53,8 +53,7 @@ directly (the "local gateway" path in `broker/mt5/adapter.py`).
 The adapter reports honestly:
 
 - `health()` → `connected=False` with a message naming the missing piece.
-- Every broker operation raises `BrokerError(BROKER_UNAVAILABLE)` —
-  no fake account, no fake positions, no fake fills.
+- Every broker operation raises `BrokerError(BROKER_UNAVAILABLE)`, no fake account, no fake positions, no fake fills.
 - `broker_status()` returns structured flags so an agent can tell
   "configured but unreachable" apart from "connected".
 
@@ -72,7 +71,7 @@ The adapter reports honestly:
 | `connected` | Logged in: `connect()` succeeded and the session still answers. |
 | `account_available` | `account_info()` succeeds right now. |
 | `market_data_available` | Symbol/quotes data retrievable right now. |
-| `trading_available` | Terminal reports trading allowed (`trade_allowed`) and we are connected. `False` does NOT mean "safe to ignore" — check `detail`. |
+| `trading_available` | Terminal reports trading allowed (`trade_allowed`) and we are connected. `False` does NOT mean "safe to ignore", check `detail`. |
 | `detail` | Dict of short reasons, e.g. `{"reason": "gateway unreachable: ..."}`. |
 
 Example:
@@ -96,6 +95,6 @@ Exposed via:
 | `BROKER_UNAVAILABLE` "MetaTrader5 package is not installed" | Linux host, no terminal/gateway. Pick runtime option A, B, or C above. |
 | `GATEWAY_UNREACHABLE` | `MT5_GATEWAY_URL` wrong / host down / firewall. The detail names the URL. |
 | `GATEWAY_AUTH_FAILED` | Missing or wrong `MT5_GATEWAY_TOKEN` (HTTP 401/403 from the gateway). |
-| `GATEWAY_REJECTED` "Unknown gateway operation" | Client/server contract mismatch — never a user typo; report it. |
+| `GATEWAY_REJECTED` "Unknown gateway operation" | Client/server contract mismatch, never a user typo; report it. |
 | Status shows `reachable=true, connected=false` | Runtime answers but `connect()` was never called or the session dropped. |
 | `trading_available=false` while connected | Terminal has trading disabled (e.g. investor password, algo-trading unchecked). Fix on the terminal/gateway host. |

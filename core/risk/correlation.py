@@ -1,5 +1,5 @@
 """
-Correlation exposure rule — alias to the canonical implementation.
+Correlation exposure rule, alias to the canonical implementation.
 
 Canonical home: intelligence/correlation/ (port of
 forex-signal-worker/src/agent/knowledge.js). core/risk imports the rule
@@ -8,7 +8,7 @@ site inside core.
 
 If the intelligence package is unavailable (standalone checkout), a
 vendored fallback with identical logic is used instead. The fallback is
-marked clearly and must not be edited independently — sync it from
+marked clearly and must not be edited independently, sync it from
 intelligence/correlation/knowledge.py.
 """
 
@@ -18,8 +18,8 @@ try:
         check_correlated_exposure,
         correlated_pairs,
     )
-except ImportError:  # pragma: no cover — fallback for standalone checkouts
-    # --- FALLBACK PORT (identical logic to knowledge.js) — do not edit ---
+except ImportError:  # pragma: no cover, fallback for standalone checkouts
+    # --- FALLBACK PORT (identical logic to knowledge.js), do not edit ---
     CORRELATION_REFERENCE = {
         "EURUSD": {"GBPUSD": "positive", "USDJPY": "negative", "AUDUSD": "positive"},
         "GBPUSD": {"EURUSD": "positive", "USDJPY": "negative", "AUDUSD": "positive"},
@@ -59,7 +59,7 @@ except ImportError:  # pragma: no cover — fallback for standalone checkouts
                 flags.append(
                     f"Correlated exposure: open {_field(pos, 'direction')} "
                     f"{_field(pos, 'symbol')} position is {relation}ly "
-                    f"correlated with this {direction} {symbol} signal — this may be "
+                    f"correlated with this {direction} {symbol} signal, this may be "
                     "effectively doubling the same directional bet rather than diversifying."
                 )
         return flags

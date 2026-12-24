@@ -1,5 +1,5 @@
 """
-Config loader — everything sensitive comes from environment variables
+Config loader, everything sensitive comes from environment variables
 or a 0600 secrets file. Never hardcode account numbers, passwords, or
 API keys in source, and never log them (use AppConfig.redacted()).
 
@@ -8,7 +8,7 @@ environment variables override the file. Original bridge env keys are
 preserved so existing .env files keep working.
 
 Secrets file: set FOREX_SECRETS_FILE=/path/to/secrets.env containing
-KEY=VALUE lines. The file should be mode 0600 — a warning is logged
+KEY=VALUE lines. The file should be mode 0600, a warning is logged
 otherwise (but loading still proceeds; failing closed here would
 brick headless installs that manage perms differently).
 """
@@ -58,7 +58,7 @@ def _load_secrets_file() -> None:
     mode = stat.S_IMODE(p.stat().st_mode)
     if mode & 0o077:
         logger.warning(
-            "Secrets file %s has permissions %o (expected 0600) — tighten it.",
+            "Secrets file %s has permissions %o (expected 0600), tighten it.",
             path, mode,
         )
     for line in p.read_text().splitlines():
@@ -138,7 +138,7 @@ def _y(*keys: str, default: Any = None) -> Any:
 @dataclass
 class BrokerConfig:
     provider: str = field(default_factory=lambda: _str("BROKER_PROVIDER", _y("broker", "provider", default="mt5")))
-    # MT5 credentials — required only in live mode (validated then).
+    # MT5 credentials, required only in live mode (validated then).
     login: int = field(default_factory=lambda: int(os.environ["MT5_LOGIN"]) if os.environ.get("MT5_LOGIN") else 0)
     password: str = field(default_factory=lambda: os.environ.get("MT5_PASSWORD", ""))
     server: str = field(default_factory=lambda: os.environ.get("MT5_SERVER", ""))
@@ -179,7 +179,7 @@ class TradingConfig:
 
 @dataclass
 class RiskConfig:
-    """Guardrails — fractions of EQUITY unless noted. These exist so a
+    """Guardrails, fractions of EQUITY unless noted. These exist so a
     bug or a bad signal can't blow the account."""
     fixed_lot_size: float = field(default_factory=lambda: _float("FIXED_LOT_SIZE", _y("risk", "fixed_lot_size", default=0.01)))
     use_percent_risk_sizing: bool = field(default_factory=lambda: _bool("USE_PERCENT_RISK_SIZING", _y("risk", "use_percent_risk_sizing", default=False)))
@@ -221,7 +221,7 @@ class WorkerConfig:
 @dataclass
 class ExitManagerConfig:
     """Every action here can only reduce risk (tighten a stop, close an
-    overdue trade) — never loosen a stop or add exposure."""
+    overdue trade), never loosen a stop or add exposure."""
     enabled: bool = field(default_factory=lambda: _bool("EXIT_MANAGER_ENABLED", _y("exits", "enabled", default=True)))
     max_hold_hours: float = field(default_factory=lambda: _float("MAX_HOLD_HOURS", _y("exits", "max_hold_hours", default=48.0)))
     breakeven_trigger_atr: float = field(default_factory=lambda: _float("BREAKEVEN_TRIGGER_ATR", _y("exits", "breakeven_trigger_atr", default=1.0)))
@@ -264,7 +264,7 @@ class NotificationsConfig:
     channel_fcm: bool = field(default_factory=lambda: _bool("NOTIFY_CHANNEL_FCM", _y("notifications", "channels", "fcm", default=False)))
     channel_webhook: bool = field(default_factory=lambda: _bool("NOTIFY_CHANNEL_WEBHOOK", _y("notifications", "channels", "webhook", default=False)))
     channel_telegram: bool = field(default_factory=lambda: _bool("NOTIFY_CHANNEL_TELEGRAM", _y("notifications", "channels", "telegram", default=False)))
-    # Prefer the NOTIFY_WEBHOOK_URL env var — the URL may embed a token.
+    # Prefer the NOTIFY_WEBHOOK_URL env var, the URL may embed a token.
     webhook_url: str = field(default_factory=lambda: _str("NOTIFY_WEBHOOK_URL", _y("notifications", "webhook_url", default="")))
     # Bot token is a secret: TELEGRAM_BOT_TOKEN env var ONLY, never yaml.
     telegram_bot_token: str = field(default_factory=lambda: _str("TELEGRAM_BOT_TOKEN", ""))
@@ -375,12 +375,12 @@ class AppConfig:
         return asdict(self)
 
     def redacted(self) -> Dict[str, Any]:
-        """Config as a dict with every secret value masked — safe to log."""
+        """Config as a dict with every secret value masked, safe to log."""
         d = asdict(self)
 
         def _mask(obj: Any) -> Any:
             if isinstance(obj, dict):
-                # Every secret field is masked — including broker login /
+                # Every secret field is masked, including broker login /
                 # server / terminal path (declared SECRET_KEYS) and the
                 # webhook URL (may embed a token).
                 return {k: ("***" if k in REDACTED_FIELDS else _mask(v))

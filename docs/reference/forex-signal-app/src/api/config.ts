@@ -1,5 +1,5 @@
 /**
- * Worker connection config — base URL + shared bearer token — stored via
+ * Worker connection config, base URL + shared bearer token, stored via
  * expo-secure-store, same pattern already used for the GitHub PAT in
  * GitDeploy. Never stored in plain AsyncStorage.
  */

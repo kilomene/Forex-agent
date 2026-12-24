@@ -4,7 +4,7 @@ Nova day-30 final report compiler for the 30-day experiment.
 
 Reads run/nova_journal.jsonl and compiles run/FINAL_REPORT.md:
 every trade, full statistics, all reflections, config history, kill-switch
-trips, daily summaries — wins AND losses, exactly as journaled.
+trips, daily summaries, wins AND losses, exactly as journaled.
 Run push_evidence.py --final afterwards to publish.
 
 Env:
@@ -105,7 +105,7 @@ def main():
         dec_counts[e.get("decision") or "?"] += 1
 
     L = []
-    L.append("# FINAL REPORT — 30-Day Autonomous Demo Trading Experiment")
+    L.append("# FINAL REPORT, 30-Day Autonomous Demo Trading Experiment")
     L.append("")
     L.append(f"Compiled: {today} | Experiment: 2026-09-21 → 2026-10-21")
     L.append("Account: MetaQuotes-Demo (demo, hedging). No real money was "
@@ -114,7 +114,7 @@ def main():
     L.append("## The goal, and what actually happened")
     L.append("")
     L.append("The goal was for wins to be much greater than losses. "
-             "This report shows exactly what happened — every trade below, "
+             "This report shows exactly what happened, every trade below, "
              "wins and losses alike.")
     L.append("")
     L.append("## Headline statistics")
@@ -163,7 +163,7 @@ def main():
     L.append("")
     L.append("## Every closed trade")
     L.append("")
-    L.append("One row per broker ticket — journaled duplicates (mirrored / "
+    L.append("One row per broker ticket, journaled duplicates (mirrored / "
              "reconciled close events) are collapsed to a single row, with a "
              "trade.close_corrected revision winning over the provisional "
              "close.")
@@ -218,8 +218,8 @@ def main():
                  f"over {o['trades']} closed trades.")
     elif o["total"] < 0:
         L.append(f"The experiment ended **at a loss**: {m(o['total'])} "
-                 f"over {o['trades']} closed trades. The goal — wins much "
-                 f"greater than losses — was not met.")
+                 f"over {o['trades']} closed trades. The goal, wins much "
+                 f"greater than losses, was not met.")
     else:
         L.append("The experiment ended flat: no net P&L.")
     L.append("")

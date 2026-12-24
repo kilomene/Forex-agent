@@ -2,7 +2,7 @@
 Market data primitives: Candle + OHLC handling.
 
 CLOSED-CANDLE CONTRACT (the repaint fix, enforced at the seams):
-  * BrokerAdapter.candles() returns CLOSED candles only — the adapter
+  * BrokerAdapter.candles() returns CLOSED candles only, the adapter
     fetches one extra candle and drops the still-forming one.
   * Defense in depth: strategy evaluation ALSO treats the final element
     of any candle list it receives as forming and excludes it from
@@ -61,7 +61,7 @@ def closed_only(candles: Sequence[Candle]) -> List[Candle]:
     Call this on any raw candle feed before making trading decisions.
     Data sourced via BrokerAdapter.candles() is already closed-only, so
     calling this twice is harmless (it would drop one extra closed
-    candle — callers must know which they have; the convention is:
+    candle, callers must know which they have; the convention is:
     adapter output = closed, raw broker feed = call this once).
     """
     return list(candles[:-1])

@@ -6,7 +6,7 @@
  *   node scripts/provision-client.mjs <client_id> [label]
  *
  * Generates a cryptographically random 256-bit secret, prints:
- *   1. the raw secret ONCE (hand it to the client now — it is never stored
+ *   1. the raw secret ONCE (hand it to the client now, it is never stored
  *      anywhere; losing it means rotating, see below), and
  *   2. the SQL to register the client in D1 (stores only the SHA-256 hash).
  *
@@ -48,7 +48,7 @@ const sql =
   `secret_hash = excluded.secret_hash, label = excluded.label, revoked = 0;`;
 
 console.log('==============================================================');
-console.log('CLIENT SECRET — show this to the client operator ONCE, then');
+console.log('CLIENT SECRET, show this to the client operator ONCE, then');
 console.log('store it in the client\'s secret store (never in chat/logs).');
 console.log('==============================================================');
 console.log(`  client_id : ${clientId}`);

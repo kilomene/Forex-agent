@@ -1,6 +1,6 @@
 /**
  * Types mirror the Worker's D1 schema (forex-signal-worker/schema.sql)
- * field-for-field — this is the contract between the two projects. If a
+ * field-for-field, this is the contract between the two projects. If a
  * column is added there, it should be added here.
  */
 
@@ -101,7 +101,7 @@ export interface Signal {
   closed_reason: string | null;
   closed_price: number | null;
   closed_at: string | null;
-  // Real cost data — see forex-bot-bridge/cost_tracking.py and
+  // Real cost data, see forex-bot-bridge/cost_tracking.py and
   // worker_client.py. spread_at_entry/lot_size come from the actual
   // order result; commission/swap come from MT5's real deal history.
   spread_at_entry: number | null;
@@ -110,10 +110,9 @@ export interface Signal {
   swap: number | null;
   created_at: string;
   updated_at: string;
-  // Raw JSON text from D1 — parse with parseRecentCandles/parseSmcSummary/
+  // Raw JSON text from D1, parse with parseRecentCandles/parseSmcSummary/
   // parseSymbolSpecs below, same pattern as ai_tool_calls/parseToolCalls.
-  // These were previously typed as pre-parsed objects, which was wrong —
-  // the Worker never actually persisted them, so every real fetch
+  // These were previously typed as pre-parsed objects, which was wrong, // the Worker never actually persisted them, so every real fetch
   // silently returned undefined. Fixed on both sides together.
   recent_candles: string | null;
   smc_summary: string | null;
@@ -158,7 +157,7 @@ export interface Reflection {
 
 export type TradingMode = 'manual' | 'autonomous';
 
-// --- Charts (independent of the signal pipeline — see forex-bot-bridge/chart_data.py) ---
+// --- Charts (independent of the signal pipeline, see forex-bot-bridge/chart_data.py) ---
 
 export interface AvailableChart {
   symbol: string;

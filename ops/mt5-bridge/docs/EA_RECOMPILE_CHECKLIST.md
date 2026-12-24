@@ -1,4 +1,4 @@
-# NovaTrader.mq5 recompile + redeploy — BLOCKING checklist
+# NovaTrader.mq5 recompile + redeploy, BLOCKING checklist
 
 **Status: NOT DONE. This is a hard blocker for defects 1 and 2.**
 

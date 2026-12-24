@@ -87,8 +87,8 @@
       "sse_endpoint": "http://127.0.0.1:${FOREX_API_PORT:-8765}/events",
       "accept_header": "text/event-stream",
       "params": {
-        "resume_from": "<event_id> \u2014 replay every event journaled after it (oldest first), then stream live",
-        "ack": "<event_id> \u2014 cumulative acknowledgement (this event and everything journaled at/before it)"
+        "resume_from": "<event_id>,  replay every event journaled after it (oldest first), then stream live",
+        "ack": "<event_id>,  cumulative acknowledgement (this event and everything journaled at/before it)"
       },
       "resume_semantics": "Unknown resume_from/ack event_id \u2192 HTTP 400. No resume_from \u2192 only events from connect time are streamed. Frames carry `id:` = event_id and `data:` = one JSON line {event_id, event, severity, timestamp, payload}.",
       "poll_fallback": {
@@ -163,7 +163,7 @@
   "registration": {
     "mechanism": "manifest",
     "manifest_path": "agent/capabilities.json",
-    "note": "This manifest IS the registration. The host agent reads it and wires whichever interface fits its runtime \u2014 MCP server config, CLI wrapper, or local-API client. There are no vendor-specific installer files and none are needed."
+    "note": "This manifest IS the registration. The host agent reads it and wires whichever interface fits its runtime,  MCP server config, CLI wrapper, or local-API client. There are no vendor-specific installer files and none are needed."
   },
   "tools": [
     {
@@ -454,7 +454,7 @@
     },
     {
       "name": "forex.close_position",
-      "description": "Close an open position by ticket through the execution gateway (audit-logged; broker-confirmed close price returned). Allowed even while the kill switch is engaged (closing reduces risk). Repeating a request_id returns the original result \u2014 never a second close.",
+      "description": "Close an open position by ticket through the execution gateway (audit-logged; broker-confirmed close price returned). Allowed even while the kill switch is engaged (closing reduces risk). Repeating a request_id returns the original result,  never a second close.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -474,7 +474,7 @@
     },
     {
       "name": "forex.modify_position",
-      "description": "Modify SL/TP on an open position through the execution gateway. Mandatory SL is enforced (tighten only, never loosen or remove). Blocked while the kill switch is engaged. Repeating a request_id returns the original result \u2014 never a second modify.",
+      "description": "Modify SL/TP on an open position through the execution gateway. Mandatory SL is enforced (tighten only, never loosen or remove). Blocked while the kill switch is engaged. Repeating a request_id returns the original result,  never a second modify.",
       "inputSchema": {
         "type": "object",
         "properties": {

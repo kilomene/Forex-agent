@@ -22,9 +22,9 @@ export async function isBiometricHardwareAvailable(): Promise<boolean> {
 
 /**
  * Locks the app behind Face ID/fingerprint (falls back to device passcode
- * automatically — that's expo-local-authentication's default behavior,
+ * automatically, that's expo-local-authentication's default behavior,
  * not something disabled here). Re-locks whenever the app returns to the
- * foreground, not just on cold start — otherwise backgrounding the app
+ * foreground, not just on cold start, otherwise backgrounding the app
  * with it unlocked would defeat the point entirely.
  */
 export function useBiometricLock() {

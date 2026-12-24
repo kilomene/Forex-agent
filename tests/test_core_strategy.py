@@ -2,7 +2,7 @@
 Strategy tests, including the forming-candle repaint regression.
 
 The original bridge's signal_engine.evaluate() indexed candles[-1] while
-claiming "most recently CLOSED candle" — but MT5's copy_rates_from_pos
+claiming "most recently CLOSED candle", but MT5's copy_rates_from_pos
 returns the still-forming candle last, so signals could appear and
 vanish intra-candle. EmaRsiStrategy must NEVER emit (or suppress) a
 signal because of the forming candle.
@@ -55,7 +55,7 @@ def test_confirmed_cross_on_closed_candle_emits_signal():
     assert sig is not None
     assert sig.direction == "BUY"
     assert sig.entry_price == 103.0
-    # The signal is keyed to the last CLOSED candle — never the forming one.
+    # The signal is keyed to the last CLOSED candle, never the forming one.
     assert sig.candle_time == candles[-2].time
     assert sig.candle_time != candles[-1].time
     assert sig.stop_loss < sig.entry_price < sig.take_profit
@@ -66,7 +66,7 @@ def test_confirmed_cross_on_closed_candle_emits_signal():
 def test_no_signal_when_cross_exists_only_on_forming_candle():
     """Repaint regression: a violent up-spike on the FORMING candle would
     read as a fresh cross under the old candles[-1] indexing. The fixed
-    strategy must return None — the cross is unconfirmed."""
+    strategy must return None, the cross is unconfirmed."""
     strat = EmaRsiStrategy(_cfg(), timeframe="M15")
     candles = _candles(17, forming_close=115.0)  # closed through idx 16, no cross there
     assert strat.evaluate("EURUSD", candles) is None

@@ -4,32 +4,32 @@ Channel contract
 ----------------
 ``NotificationChannel`` is the abstract base. Concrete channels implement:
 
-* ``name`` — short identifier used in the severity routing table.
-* ``is_configured()`` — True only when the channel can actually send.
+* ``name``, short identifier used in the severity routing table.
+* ``is_configured()``, True only when the channel can actually send.
   Unconfigured channels are *skipped* by the dispatcher, never called.
-* ``send(event)`` — deliver one event dict. May raise
+* ``send(event)``, deliver one event dict. May raise
   ``NotificationError`` (or any Exception); the dispatcher isolates every
   failure so one bad channel never blocks the others or the event journal.
-* ``health()`` — a small secret-free dict for ``forex notify --status``.
+* ``health()``, a small secret-free dict for ``forex notify --status``.
 
 Channels
 --------
-* ``AgentChannel`` (``agent``) — PRIMARY. Delivery = presence in the
+* ``AgentChannel`` (``agent``), PRIMARY. Delivery = presence in the
   durable delivery journal; the localhost SSE stream (``GET /events``)
   streams the journal to the agent. Always available.
-* ``WorkerChannel`` (``worker``) — forwards events to the Cloudflare
+* ``WorkerChannel`` (``worker``), forwards events to the Cloudflare
   Worker cloud/sync layer when the Worker is configured. Best-effort:
   the published Worker contract (``worker/CONTRACT.md``) does not define
   an agent-event sink yet, so non-2xx/transport failures are logged and
   isolated.
-* ``FCMChannel`` (``fcm``) — mobile push. OPTIONAL, legacy sink, never
+* ``FCMChannel`` (``fcm``), mobile push. OPTIONAL, legacy sink, never
   required for agent notification. Worker-mediated (the Worker owns the
   FCM token registry and the FCM send path); ``is_configured()`` is False
-  until the credentials AND a Worker push path are present — see the
+  until the credentials AND a Worker push path are present, see the
   class docstring for exactly what is missing.
-* ``WebhookChannel`` (``webhook``) — POST the event JSON to a configured
+* ``WebhookChannel`` (``webhook``), POST the event JSON to a configured
   URL. Optional, timeout-bounded, failure-isolated.
-* ``TelegramChannel`` (``telegram``) — send a human-readable message to
+* ``TelegramChannel`` (``telegram``), send a human-readable message to
   a Telegram chat via a bot. Optional, timeout-bounded,
   failure-isolated. Bot token comes from the ``TELEGRAM_BOT_TOKEN`` env
   var only; the chat from ``TELEGRAM_CHAT_ID`` (env) or
@@ -55,7 +55,7 @@ logger = logging.getLogger("forex_agent.notifications")
 
 class NotificationError(Exception):
     """A notification channel failed to deliver. Isolated by the
-    dispatcher — never propagates into the event journal or trading."""
+    dispatcher, never propagates into the event journal or trading."""
 
 
 class NotificationChannel(ABC):
@@ -80,7 +80,7 @@ class NotificationChannel(ABC):
 
 
 # ---------------------------------------------------------------------------
-# AgentChannel — the PRIMARY path (always available)
+# AgentChannel, the PRIMARY path (always available)
 # ---------------------------------------------------------------------------
 
 class AgentChannel(NotificationChannel):
@@ -89,7 +89,7 @@ class AgentChannel(NotificationChannel):
     Delivery means *presence in the durable delivery journal*
     (``storage.event_journal``). The localhost SSE stream
     (``GET /events`` in scripts/local_api.py) streams the journal to the
-    agent — including reconnect/resume replay — so a journaled event is
+    agent, including reconnect/resume replay, so a journaled event is
     a delivered event. No extra transport is needed or used.
 
     ``send()`` verifies the event is journaled (``replay_after`` raises
@@ -102,7 +102,7 @@ class AgentChannel(NotificationChannel):
     name = "agent"
 
     def is_configured(self) -> bool:
-        # The journal is local storage — always available.
+        # The journal is local storage, always available.
         return True
 
     def send(self, event: dict) -> None:
@@ -114,7 +114,7 @@ class AgentChannel(NotificationChannel):
         try:
             bus.replay_after(event_id, limit=1)
         except ValueError:
-            # Not journaled — (re)publish. INSERT OR IGNORE on the
+            # Not journaled, (re)publish. INSERT OR IGNORE on the
             # unique event_id makes this idempotent, never a duplicate.
             logger.warning("agent channel: %s missing from journal; re-journaling",
                            event_id)
@@ -129,14 +129,14 @@ class AgentChannel(NotificationChannel):
         status: Dict[str, Any] = {"name": self.name, "configured": True}
         try:
             status["journal_head"] = bus.last_event_id()
-        except Exception as exc:  # journal unreadable — report, don't raise
+        except Exception as exc:  # journal unreadable, report, don't raise
             status["journal_head"] = None
             status["error"] = str(exc)
         return status
 
 
 # ---------------------------------------------------------------------------
-# WorkerChannel — Cloudflare Worker cloud/sync layer (optional)
+# WorkerChannel, Cloudflare Worker cloud/sync layer (optional)
 # ---------------------------------------------------------------------------
 
 class WorkerChannel(NotificationChannel):
@@ -149,8 +149,7 @@ class WorkerChannel(NotificationChannel):
 
     Honest limitation: the published Worker contract
     (``worker/CONTRACT.md``) does not currently define an agent-event
-    sink endpoint, so this channel is best-effort and forward-compatible
-    — non-2xx responses and transport failures are logged and isolated,
+    sink endpoint, so this channel is best-effort and forward-compatible, non-2xx responses and transport failures are logged and isolated,
     never raised into the event path. Coordinate with the Worker owner
     to add ``POST /agent/events`` for full cloud sync of the event
     stream.
@@ -191,7 +190,7 @@ class WorkerChannel(NotificationChannel):
         if status >= 300:
             raise NotificationError(
                 "worker %s returned HTTP %s" % (self.PATH, status))
-        # Log routing facts only — never the payload.
+        # Log routing facts only, never the payload.
         logger.info("notify worker: delivered %s severity=%s",
                     event.get("event_id"), event.get("severity"))
 
@@ -204,11 +203,11 @@ class WorkerChannel(NotificationChannel):
 
 
 # ---------------------------------------------------------------------------
-# FCMChannel — mobile push (OPTIONAL, legacy sink)
+# FCMChannel, mobile push (OPTIONAL, legacy sink)
 # ---------------------------------------------------------------------------
 
 class FCMChannel(NotificationChannel):
-    """Mobile push — OPTIONAL, legacy sink. Never required for agent
+    """Mobile push, OPTIONAL, legacy sink. Never required for agent
     notification.
 
     Mobile push is Worker-mediated: the Worker owns the FCM device-token
@@ -223,7 +222,7 @@ class FCMChannel(NotificationChannel):
 
     What is missing today: the published Worker contract documents only
     ``POST /devices/test-push`` (a manual test hook), not a real
-    per-event push endpoint — so ``fcm_push_path`` defaults to empty and
+    per-event push endpoint, so ``fcm_push_path`` defaults to empty and
     ``is_configured()`` is honestly False until the Worker owner adds one.
 
     Direct FCM HTTP v1 sends from the agent are deliberately NOT
@@ -256,7 +255,7 @@ class FCMChannel(NotificationChannel):
             raise NotificationError(
                 "fcm not configured: needs fcm.enabled + FCM_PROJECT_ID + "
                 "worker base_url + fcm_push_path (no Worker push endpoint "
-                "exists yet — see worker/CONTRACT.md)")
+                "exists yet, see worker/CONTRACT.md)")
         url = self.worker_base_url + self.push_path
         payload = {
             "project_id": self.project_id,
@@ -298,13 +297,13 @@ class FCMChannel(NotificationChannel):
 
 
 # ---------------------------------------------------------------------------
-# WebhookChannel — POST event JSON to a URL (optional)
+# WebhookChannel, POST event JSON to a URL (optional)
 # ---------------------------------------------------------------------------
 
 class WebhookChannel(NotificationChannel):
     """POST the event JSON to a configured URL. Optional.
 
-    The URL comes from ``NOTIFY_WEBHOOK_URL`` (preferred — the URL may
+    The URL comes from ``NOTIFY_WEBHOOK_URL`` (preferred, the URL may
     embed a token, and secrets never belong in yaml) or
     ``notifications.webhook_url``. Timeout-bounded; every failure is
     isolated by the dispatcher. Logs carry the URL host only, never the
@@ -364,28 +363,27 @@ class WebhookChannel(NotificationChannel):
 
 
 # ---------------------------------------------------------------------------
-# TelegramChannel — Telegram bot messages (optional)
+# TelegramChannel, Telegram bot messages (optional)
 # ---------------------------------------------------------------------------
 
 class TelegramChannel(NotificationChannel):
     """Send event notifications to a Telegram chat via a bot. Optional.
 
-    The bot token comes from the ``TELEGRAM_BOT_TOKEN`` env var ONLY —
-    it is a secret and must never be written in yaml, code, or logs.
+    The bot token comes from the ``TELEGRAM_BOT_TOKEN`` env var ONLY, it is a secret and must never be written in yaml, code, or logs.
     The target chat comes from ``TELEGRAM_CHAT_ID`` (env, preferred) or
     ``notifications.telegram_chat_id`` in config.
 
     Enable with ``notifications.channels.telegram: true`` (or
     ``NOTIFY_CHANNEL_TELEGRAM=true``). Until the token AND chat id are
     present, ``is_configured()`` is False and the dispatcher skips this
-    channel honestly — it never raises into the event path.
+    channel honestly, it never raises into the event path.
 
     ``send()`` POSTs to
     ``https://api.telegram.org/bot<TOKEN>/sendMessage``. ``signal.detected``
     events are formatted as a human-readable trade signal (symbol,
     direction, entry, SL, TP); every other event gets a one-line
     ``[SEVERITY] event`` summary. Failures raise ``NotificationError``
-    and are isolated by the dispatcher — a dead Telegram never blocks
+    and are isolated by the dispatcher, a dead Telegram never blocks
     the agent channel or the event journal.
     """
 
@@ -450,7 +448,7 @@ class TelegramChannel(NotificationChannel):
         if status >= 300:
             raise NotificationError(
                 "telegram sendMessage returned HTTP %s" % status)
-        # Telegram answers {"ok": true, ...} — a 200 with ok=false means
+        # Telegram answers {"ok": true, ...}, a 200 with ok=false means
         # the message was NOT delivered (bad token, blocked bot, ...).
         try:
             ok = json.loads(body.decode("utf-8", "replace")).get("ok")
@@ -458,7 +456,7 @@ class TelegramChannel(NotificationChannel):
             ok = None
         if ok is not True:
             raise NotificationError("telegram sendMessage answered ok=false")
-        # Log routing facts only — never the token, the URL, or the chat.
+        # Log routing facts only, never the token, the URL, or the chat.
         logger.info("notify telegram: delivered %s severity=%s",
                     event.get("event_id"), event.get("severity"))
 

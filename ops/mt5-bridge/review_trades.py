@@ -190,7 +190,7 @@ def fmt_money(x):
 def render_md(review):
     o = review["overall"]
     lines = []
-    lines.append(f"# Trade review proposal — {datetime.now().date().isoformat()}")
+    lines.append(f"# Trade review proposal, {datetime.now().date().isoformat()}")
     lines.append("")
     lines.append(f"Closed trades reviewed: **{review['n']}**")
     lines.append("")

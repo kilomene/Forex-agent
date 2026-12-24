@@ -336,7 +336,7 @@ class TestTrading(BaseToolTest):
 
     def test_close_and_modify_route_through_gateway(self):
         """forex.close_position / forex.modify_position route through the
-        execution gateway — never the broker adapter directly (the fake
+        execution gateway, never the broker adapter directly (the fake
         broker raises AssertionError on any direct call)."""
         close = tool("forex.close_position")(12345)
         self.assertTrue(close.get("ok"), close)
@@ -378,7 +378,7 @@ class TestTrading(BaseToolTest):
         self.assertIn("kill_switch.cleared", names)
 
     def test_trading_py_imports_no_broker(self):
-        """AST check: the gateway boundary — trading.py must not import the
+        """AST check: the gateway boundary, trading.py must not import the
         broker package at all, so a trading tool can never reach the adapter."""
         path = os.path.join(os.path.dirname(trading.__file__), "trading.py")
         tree = ast.parse(open(path).read())

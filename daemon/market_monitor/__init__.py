@@ -1,15 +1,15 @@
-"""market_monitor — candle-feed watchdog.
+"""market_monitor, candle-feed watchdog.
 
 Every cycle, for each configured symbol/timeframe:
   * fetch the latest candles from the broker adapter;
   * if a NEW closed candle appeared since the last cycle, emit
     ``market.candle_closed`` (this is what signal_monitor reacts to);
   * if no new candle has appeared for longer than STALE_AFTER (3x the
-    poll interval), emit ``market.data_stale`` — once per transition,
+    poll interval), emit ``market.data_stale``, once per transition,
     not every cycle.
 
 Read-only: never touches positions, never trades. A dead broker feed
-just means stale/no events — local safety is unaffected.
+just means stale/no events, local safety is unaffected.
 """
 
 from __future__ import annotations

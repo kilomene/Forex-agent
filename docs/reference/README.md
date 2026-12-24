@@ -1,4 +1,4 @@
-# Reference — legacy mobile app
+# Reference, legacy mobile app
 
 `forex-signal-app/` is a verbatim, read-only copy of the original Expo/React Native
 mobile application. It is **legacy reference only**:

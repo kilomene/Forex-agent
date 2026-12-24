@@ -3,7 +3,7 @@
  *
  * Runs the real src/index.js against an in-memory FakeD1 that implements
  * the exact D1 surface the Worker uses (prepare/bind/all/run/first).
- * No network, no wrangler, no npm — `node --test worker/tests/`.
+ * No network, no wrangler, no npm, `node --test worker/tests/`.
  *
  * What is covered (mirrors CONTRACT.md):
  *  - signal lifecycle: report -> pending -> approve -> executed -> closed

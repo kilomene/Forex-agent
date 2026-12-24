@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# install.sh — Linux-first, idempotent installer for the forex-agent subsystem.
+# install.sh, Linux-first, idempotent installer for the forex-agent subsystem.
 #
 #   installer/install.sh [--prefix DIR] [--system] [--non-interactive]
 #                        [--skip-daemons] [--source DIR] [--agent|--json]
@@ -17,7 +17,7 @@
 # machine-readable install result on stdout and always writes
 # $FOREX_AGENT_HOME/install-result.json. The result's "status" is derived
 # from REAL probes (broker_status(), config mode, kill switch, daemon
-# supervisor) — never invented:
+# supervisor), never invented:
 #   installed            verified install, disconnected analysis mode
 #   configured           verified, broker credentials present, daemons not started
 #   operational          daemons running (subsystem operating; see broker field)

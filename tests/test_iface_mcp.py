@@ -1,4 +1,4 @@
-"""Interface tests: MCP server (agent/mcp — hand-rolled JSON-RPC 2.0/std io).
+"""Interface tests: MCP server (agent/mcp, hand-rolled JSON-RPC 2.0/std io).
 
 Covers: initialize handshake, tools/list (all 18 capabilities with
 JSON Schema), tools/call success + tool-level ok:false (isError),

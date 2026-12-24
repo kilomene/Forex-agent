@@ -1,4 +1,4 @@
-"""Outcome labeling for backtest signals — ported from forex-bot-bridge/backtest.py.
+"""Outcome labeling for backtest signals, ported from forex-bot-bridge/backtest.py.
 
 Pure function, zero broker/strategy deps: walks forward from the entry
 candle checking each candle's high/low against SL/TP. Returns "win",
@@ -10,7 +10,7 @@ candles with a wide wick), the SL is assumed hit first. Without knowing the
 actual tick path inside the candle, the optimistic assumption would
 systematically overstate win rate.
 
-Lookahead rule: the entry candle itself is never checked — you cannot know
+Lookahead rule: the entry candle itself is never checked, you cannot know
 the outcome of the candle you entered on.
 """
 

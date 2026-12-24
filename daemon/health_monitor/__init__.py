@@ -1,12 +1,12 @@
-"""health_monitor — the local safety watchdog.
+"""health_monitor, the local safety watchdog.
 
 Runs every ``kill_switch.check_interval_seconds`` (default 10s) and:
 
   1. KILL-SWITCH POLL (fail-closed): read the latch. If the read itself
-     fails, ENGAGE the kill switch — an unreadable latch is treated as
+     fails, ENGAGE the kill switch, an unreadable latch is treated as
      engaged. This is the single most important thing this daemon does.
   2. Cloud mirror check (best-effort): compare with the Worker's
-     /kill-switch; a mismatch is logged as a warning — local wins,
+     /kill-switch; a mismatch is logged as a warning, local wins,
      always. Worker outage never affects local safety.
   3. Broker health: adapter.broker_status() -> broker.connected /
      broker.disconnected event on change (schema-valid payloads).
@@ -14,8 +14,7 @@ Runs every ``kill_switch.check_interval_seconds`` (default 10s) and:
   5. Disk space: warn below 500 MB free in FOREX_AGENT_HOME.
   6. EVENT-QUEUE DRAIN: dequeue_events() -> worker_client.sync_events().
      Persistent Worker failure (WORKER_UNAVAILABLE after retries) lands
-     the batch in the local journal as kind="worker_dead_letter" —
-     nothing is silently dropped.
+     the batch in the local journal as kind="worker_dead_letter", nothing is silently dropped.
   7. PERFORMANCE SYNC every ``performance_review.interval_hours``
      (default 6h): compute_performance() -> journal kind=
      "performance_snapshot" + POST /performance/snapshot (best-effort).
@@ -100,7 +99,7 @@ class HealthMonitor(Daemon):
             checks["kill_switch"] = {"engaged": engaged, "read_ok": True}
         except Exception as exc:
             # FAIL-CLOSED: an unreadable latch is treated as engaged.
-            logger.critical("kill-switch latch unreadable (%s) — engaging fail-closed", exc)
+            logger.critical("kill-switch latch unreadable (%s), engaging fail-closed", exc)
             try:
                 ks = self._kill_switch()
                 if ks is not None:

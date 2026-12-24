@@ -1,4 +1,4 @@
-"""Broker write-guard — the architectural enforcement that the agent can
+"""Broker write-guard, the architectural enforcement that the agent can
 never reach the broker adapter's trade-affecting methods directly.
 
 The ONLY code paths allowed to call ``submit_order`` / ``modify_order`` /
@@ -6,14 +6,12 @@ The ONLY code paths allowed to call ``submit_order`` / ``modify_order`` /
 ``execution_scope()``:
 
   * core.execution.gateway  (request_trade / modify_position / close_position)
-  * core.execution.kill_switch (close_all sweep — the daemon-driven,
+  * core.execution.kill_switch (close_all sweep, the daemon-driven,
     risk-reducing bulk close; it IS the kill switch, not a bypass of it)
-  * daemon.position_monitor (the standing automated exit policy —
-    breakeven/trailing/time-based closes; risk-reducing by construction,
+  * daemon.position_monitor (the standing automated exit policy, breakeven/trailing/time-based closes; risk-reducing by construction,
     classified as local safety rather than discretionary trading)
 
-Everything else — agent tools, other daemons, CLI, read-only surfaces —
-gets ``BrokerError(GATEWAY_BYPASS_ATTEMPTED)`` on any direct write attempt.
+Everything else, agent tools, other daemons, CLI, read-only surfaces, gets ``BrokerError(GATEWAY_BYPASS_ATTEMPTED)`` on any direct write attempt.
 Read methods (account_info, positions, quote, ...) pass through untouched,
 so read-only tools keep working on the same object.
 
@@ -68,7 +66,7 @@ class GatewayOnlyAdapter:
 
     Attribute reads delegate to the wrapped adapter. Write methods raise
     BrokerError(GATEWAY_BYPASS_ATTEMPTED) unless the calling thread is
-    inside execution_scope(). The guard is deliberately dumb — it knows
+    inside execution_scope(). The guard is deliberately dumb, it knows
     nothing about callers, only about the scope token the gateway sets.
     """
 

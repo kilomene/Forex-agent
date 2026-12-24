@@ -1,8 +1,8 @@
-# forex-agent — default configuration.
+# forex-agent, default configuration.
 #
 # This file holds every NON-SECRET setting. Secrets (MT5_LOGIN,
 # MT5_PASSWORD, MT5_SERVER, WORKER_API_KEY) come from environment
-# variables or a 0600 secrets file (see FOREX_SECRETS_FILE) — never here,
+# variables or a 0600 secrets file (see FOREX_SECRETS_FILE), never here,
 # never in code, never in logs.
 #
 # Environment variables override anything in this file. See config.py
@@ -44,7 +44,7 @@ risk:
   fixed_lot_size: 0.01
   use_percent_risk_sizing: false
   # Fractions of EQUITY (0.01 = 1%). Daily-loss accounting is done on
-  # equity, not balance — floating losses count.
+  # equity, not balance, floating losses count.
   max_risk_per_trade: 0.01
   max_daily_loss: 0.03
   max_open_positions: 3          # bot's OWN positions (magic-number filtered)
@@ -95,7 +95,7 @@ notifications:
   # HTTP timeout (seconds) for worker / fcm / webhook delivery.
   timeout_seconds: 5.0
   # Bounded retries for NOTIFICATION delivery only (2 attempts = 1 retry).
-  # The dispatcher never touches trade execution — there is no execution
+  # The dispatcher never touches trade execution, there is no execution
   # path here to retry.
   max_attempts: 2
   backoff_seconds: 1.0
@@ -111,7 +111,7 @@ notifications:
   # TELEGRAM_BOT_TOKEN env var ONLY and must never be written in yaml.
   # Target chat: TELEGRAM_CHAT_ID env var (preferred) or telegram_chat_id.
   telegram_chat_id: ""
-  # Webhook POST target. Prefer the NOTIFY_WEBHOOK_URL env var — the URL
+  # Webhook POST target. Prefer the NOTIFY_WEBHOOK_URL env var, the URL
   # may embed a token, and secrets never belong in yaml.
   webhook_url: ""
   # FCM (mobile push, worker-mediated, optional/legacy). Project id comes

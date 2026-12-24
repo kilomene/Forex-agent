@@ -1,7 +1,7 @@
-# forex-agent cloud/sync layer — Cloudflare Worker deploy config.
+# forex-agent cloud/sync layer, Cloudflare Worker deploy config.
 #
 # DEPLOY CHECKLIST (see worker/README.md):
-#   1. Set database_id below (DEPLOY-TIME placeholder — see below).
+#   1. Set database_id below (DEPLOY-TIME placeholder, see below).
 #   2. Apply schema.sql to the D1 database (fresh) or migrations/*.sql (upgrade).
 #   3. Set secrets via `wrangler secret put <NAME>` (never in this file).
 #   4. Provision API clients: node scripts/provision-client.mjs <client_id>
@@ -9,7 +9,7 @@
 
 # Live deployment (Founder-confirmed 2026-09-21):
 # https://forex-control-plane.ayiijumo.workers.dev
-# Keep this name — it determines the workers.dev URL above.
+# Keep this name, it determines the workers.dev URL above.
 name = "forex-control-plane"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
@@ -17,7 +17,7 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "forex-signals-db"
-# >>> DEPLOY-TIME PLACEHOLDER — MUST BE SET BEFORE DEPLOY <<<
+# >>> DEPLOY-TIME PLACEHOLDER, MUST BE SET BEFORE DEPLOY <<<
 # Get the real id from:  wrangler d1 create forex-signals-db
 # then replace the value below. The Worker cannot start without it
 # (the DB binding will be unbound and every request will 500).
@@ -35,7 +35,7 @@ RATE_LIMIT_AUTH_FAIL_PER_MIN = "20"   # failed auth attempts, per source IP
 #   FCM_SERVICE_ACCOUNT_JSON - full Firebase service account JSON, as a single-line string
 #   FCM_PROJECT_ID           - Firebase project id (from the service account JSON)
 #
-# REMOVED in this migration (do NOT set these — the Worker no longer reads them):
+# REMOVED in this migration (do NOT set these, the Worker no longer reads them):
 #   WORKER_API_KEY    - old single shared secret; replaced by api_clients table
 #   ANTHROPIC_API_KEY - Worker performs no LLM calls anymore
 #   OPENROUTER_API_KEY / OPENROUTER_MODEL - same

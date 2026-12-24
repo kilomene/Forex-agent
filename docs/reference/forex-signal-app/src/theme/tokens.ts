@@ -1,13 +1,12 @@
 /**
  * Deliberate design choices, not framework defaults:
- *   - Base is a deep charcoal-blue, not pure black — pure black on OLED
+ *   - Base is a deep charcoal-blue, not pure black, pure black on OLED
  *     reads as "empty," charcoal reads as "premium terminal."
- *   - Buy/sell use a muted teal/coral rather than saturated green/red —
- *     saturated green/red reads as "stock ticker cliché," muted versions
+ *   - Buy/sell use a muted teal/coral rather than saturated green/red, *     saturated green/red reads as "stock ticker cliché," muted versions
  *     read as considered and are easier on the eyes for something you'll
  *     glance at all day.
  *   - Accent is a warm amber, used sparingly for confidence/attention,
- *     not blue — blue is already used structurally (links, focus states
+ *     not blue, blue is already used structurally (links, focus states
  *     in most RN defaults) so a second accent avoids visual competition.
  */
 

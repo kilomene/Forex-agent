@@ -67,7 +67,7 @@ export function useCustomAiSettings() {
       const targetUrl = urlOverride ?? url;
       if (!targetUrl) {
         setModelTestState('failure');
-        setModelTestDetail('Save the VM address first — the model test needs somewhere to connect to.');
+        setModelTestDetail('Save the VM address first, the model test needs somewhere to connect to.');
         return false;
       }
 

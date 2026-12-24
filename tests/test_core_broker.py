@@ -1,5 +1,5 @@
 """
-Broker adapter tests — run against FakeBroker (an in-memory
+Broker adapter tests, run against FakeBroker (an in-memory
 BrokerAdapter), DisconnectedAdapter, and the MT5Adapter's graceful
 degradation path. No MetaTrader5 import anywhere in this file.
 """

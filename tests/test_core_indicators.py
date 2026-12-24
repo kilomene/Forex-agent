@@ -1,5 +1,5 @@
 """
-Ported from the original bridge's test_indicators.py — sanity tests for
+Ported from the original bridge's test_indicators.py, sanity tests for
 core/indicators against hand-checkable values. No broker dependency;
 runs anywhere.
 """

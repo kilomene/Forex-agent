@@ -23,7 +23,7 @@ export function useKillSwitch() {
 
   useEffect(() => {
     load();
-    // Poll relatively often while this screen is open — this is the one
+    // Poll relatively often while this screen is open, this is the one
     // piece of state where "slightly stale" actually matters.
     const interval = setInterval(load, 10_000);
     return () => clearInterval(interval);
@@ -32,7 +32,7 @@ export function useKillSwitch() {
   const toggle = useCallback(async (value: boolean) => {
     setUpdating(true);
     const previous = engaged;
-    setEngaged(value); // optimistic — this control should feel instant
+    setEngaged(value); // optimistic, this control should feel instant
     try {
       await setKillSwitchEngaged(value);
       setError(null);
